@@ -22,8 +22,8 @@
 	<notifications position="bottom center" :speed="250" :max="3" :ignoreDuplicates="true" classes="notification" />
 </template>
 
-<script lang="ts">
-import {computed, defineComponent, onBeforeUnmount, onMounted, ref, watch} from 'vue';
+<script setup lang="ts">
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {notify} from "@kyvg/vue3-notification";
 import {LiveAtlasServerDefinition, LiveAtlasUIElement} from "@/index";
 import {useStore} from "@/store";
@@ -37,200 +37,158 @@ import {hideSplash, showSplash, showSplashError} from '@/util/splash';
 import LoginModal from "@/components/login/LoginModal.vue";
 import {clearPlayerImageCache} from "@/util/images";
 
-export default defineComponent({
-	name: 'App',
-	components: {
-		Map,
-		Sidebar,
-		ChatBox,
-		LoginModal
-	},
+const store = useStore();
+let loadingTimeout: null | ReturnType<typeof setTimeout> = null;
 
-	setup() {
-		let loadingTimeout: null | ReturnType<typeof setTimeout> = null;
+const title = computed(() => store.getters.pageTitle);
+const currentUrl = computed(() => store.getters.url);
+const currentServer = computed(() => store.state.currentServer);
+const configurationHash = computed(() => store.state.configurationHash);
+const chatBoxEnabled = computed(() => store.state.components.chatBox);
+const chatVisible = computed(() => store.state.ui.visibleElements.has('chat'));
+const playerImageUrl = computed(() => store.state.components.players.imageUrl);
 
-		const store = useStore(),
-			title = computed(() => store.getters.pageTitle),
-			currentUrl = computed(() => store.getters.url),
-			currentServer = computed(() => store.state.currentServer),
-			configurationHash = computed(() => store.state.configurationHash),
-			chatBoxEnabled = computed(() => store.state.components.chatBox),
-			chatVisible = computed(() => store.state.ui.visibleElements.has('chat')),
-			playerImageUrl = computed(() => store.state.components.players.imageUrl),
+const loggedIn = computed(() => store.state.loggedIn);
+const loginRequired = computed(() => store.state.loginRequired);
+const loginEnabled = computed(() => store.getters.loginEnabled);
 
-			loggedIn = computed(() => store.state.loggedIn), //Whether the user is currently logged in
-			loginRequired = computed(() => store.state.loginRequired), //Whether logging is required to view the current server
-			loginEnabled = computed(() => store.getters.loginEnabled), //Whether logging in is enabled for the current server
+const loginModalVisible = computed(() => store.state.ui.visibleModal === 'login'
+	&& (!loginRequired.value || !store.state.ui.visibleElements.has('maps')));
 
-			//Hide the login modal if we are logged out on a login-required server, but the server list is open
-			//Allows switching servers without the modal overlapping
-			loginModalVisible = computed(() => store.state.ui.visibleModal === 'login'
-				&& (!loginRequired.value || !store.state.ui.visibleElements.has('maps'))),
+const loading = ref(false);
+const loadingAttempts = ref(0);
 
-			loading = ref(false),
-			loadingAttempts = ref(0),
+const loadConfiguration = async () => {
+	try {
+		clearTimeout(Number(loadingTimeout));
+		showSplash(!loadingAttempts.value);
+		loading.value = true;
 
-			loadConfiguration = async () => {
-				try {
-					clearTimeout(Number(loadingTimeout));
-					showSplash(!loadingAttempts.value);
-					loading.value = true;
+		await store.dispatch(ActionTypes.LOAD_CONFIGURATION, undefined);
+		await store.dispatch(ActionTypes.START_UPDATES, undefined);
 
-					await store.dispatch(ActionTypes.LOAD_CONFIGURATION, undefined);
-					await store.dispatch(ActionTypes.START_UPDATES, undefined);
-
-					requestAnimationFrame(() => {
-						hideSplash();
-
-						const map = document.getElementById('#app');
-
-						if(map) {
-							(map as HTMLElement).focus();
-						}
-					});
-				} catch(e: any) {
-					// Don't retry if request was aborted or logging in is required
-					if(!(e instanceof DOMException && e.name === 'AbortError') && !loginRequired.value) {
-						const error = `Failed to load server configuration for '${store.state.currentServer!.id}'`;
-						console.error(`${error}:`, e);
-						showSplashError(`${error}\n${e}`, false, ++loadingAttempts.value);
-
-						clearTimeout(Number(loadingTimeout));
-						loadingTimeout = setTimeout(() => loadConfiguration(), 1000);
-					}
-				} finally {
-					loading.value = false;
-				}
-			},
-
-			handleUrl = () => {
-				const url = new URL(window.location.href),
-					parsedUrl = parseUrl(url);
-
-				if(parsedUrl) {
-					//Remove legacy url if one was parsed
-					if(parsedUrl.legacy) {
-						url.searchParams.delete('worldname'); //Dynmap
-						url.searchParams.delete('world'); //Pl3xmap
-						url.searchParams.delete('mapname');
-						url.searchParams.delete('x');
-						url.searchParams.delete('y');
-						url.searchParams.delete('z');
-						url.searchParams.delete('zoom');
-						history.replaceState({}, '', url.toString());
-					}
-
-					store.commit(MutationTypes.SET_PARSED_URL, parsedUrl);
-				}
-			},
-
-			onResize = () => {
-				store.commit(MutationTypes.SET_SCREEN_SIZE, {width: window.innerWidth, height: window.innerHeight});
-			},
-
-			onKeydown = (e: KeyboardEvent) => {
-				if(!e.ctrlKey || !e.shiftKey) {
-					return;
-				}
-
-				let element: LiveAtlasUIElement;
-
-				// Disable all shortcuts if a modal other than login required is open
-				// Allow maps shortcut if the login required modal is open
-				if(store.state.ui.visibleModal && (!loginRequired.value || e.key !== 'M')) {
-					return;
-				}
-
-				switch(e.key) {
-					case 'M':
-						element = 'maps';
-						break;
-					case 'I':
-						element = 'markers';
-						break;
-					case 'C':
-						element = 'chat';
-						break;
-					case 'P':
-						element = 'players';
-						break;
-					case 'L':
-						element = 'layers';
-						break;
-					default:
-						return;
-				}
-
-				e.preventDefault();
-				store.commit(MutationTypes.TOGGLE_UI_ELEMENT_VISIBILITY, element);
-			};
-
-		watch(title, (title) => document.title = title);
-		watch(currentUrl, (url) => window.history.replaceState({}, '', url));
-		watch(currentServer, (newServer?: LiveAtlasServerDefinition) => {
-			if(!newServer) {
-				return;
-			}
-
-			clearPlayerImageCache();
-			loadingAttempts.value = 0;
-			window.history.replaceState({}, '', newServer.id);
-			loadConfiguration();
-		}, {deep: true});
-		watch(configurationHash, async (newHash, oldHash) => {
-			if(newHash && oldHash) {
-				await loadConfiguration();
+		requestAnimationFrame(() => {
+			hideSplash();
+			const mapEl = document.getElementById('#app');
+			if (mapEl) {
+				(mapEl as HTMLElement).focus();
 			}
 		});
-		watch(loggedIn, async () => {
-			if(!loading.value) {
-				console.log('Login state changed. Reloading configuration');
-				await loadConfiguration();
-			}
-		});
-		watch(loginRequired, (newValue) => {
-			if(newValue) {
-				store.commit(MutationTypes.SET_UI_ELEMENT_VISIBILITY, {
-					element: 'maps',
-					state: false,
-				});
-				store.dispatch(ActionTypes.LOGIN, null);
-				notify('Login required');
-				showSplashError('Login required', true, 1);
-			} else {
-				store.commit(MutationTypes.HIDE_UI_MODAL, 'login');
-			}
-		});
-		watch(playerImageUrl, () => {
-			clearPlayerImageCache();
-		});
+	} catch (e: any) {
+		if (!(e instanceof DOMException && e.name === 'AbortError') && !loginRequired.value) {
+			const errorMsg = `Failed to load server configuration for '${store.state.currentServer!.id}'`;
+			console.error(`${errorMsg}:`, e);
+			showSplashError(`${errorMsg}\n${e}`, false, ++loadingAttempts.value);
 
-		handleUrl();
-		onResize();
-
-		onMounted(() => {
-			window.addEventListener('resize', onResize);
-			window.addEventListener('keydown', onKeydown);
-			window.addEventListener('hashchange', handleUrl);
-
-			loadConfiguration();
-		});
-		onBeforeUnmount(() => {
-			store.dispatch(ActionTypes.STOP_UPDATES, undefined);
 			clearTimeout(Number(loadingTimeout));
-
-			window.removeEventListener('resize', onResize);
-			window.removeEventListener('keydown', onKeydown);
-			window.removeEventListener('hashchange', handleUrl);
-		});
-
-		return {
-			chatBoxEnabled,
-			chatVisible,
-			loginEnabled,
-			loginRequired,
-			loginModalVisible
+			loadingTimeout = setTimeout(() => loadConfiguration(), 1000);
 		}
-	},
+	} finally {
+		loading.value = false;
+	}
+};
+
+const handleUrl = () => {
+	const url = new URL(window.location.href);
+	const parsed = parseUrl(url);
+
+	if (parsed) {
+		if (parsed.legacy) {
+			url.searchParams.delete('worldname');
+			url.searchParams.delete('world');
+			url.searchParams.delete('mapname');
+			url.searchParams.delete('x');
+			url.searchParams.delete('y');
+			url.searchParams.delete('z');
+			url.searchParams.delete('zoom');
+			history.replaceState({}, '', url.toString());
+		}
+		store.commit(MutationTypes.SET_PARSED_URL, parsed);
+	}
+};
+
+const onResize = () => {
+	store.commit(MutationTypes.SET_SCREEN_SIZE, {width: window.innerWidth, height: window.innerHeight});
+};
+
+const onKeydown = (e: KeyboardEvent) => {
+	if (!e.ctrlKey || !e.shiftKey) return;
+
+	let element: LiveAtlasUIElement;
+	if (store.state.ui.visibleModal && (!loginRequired.value || e.key !== 'M')) return;
+
+	switch (e.key) {
+		case 'M': element = 'maps'; break;
+		case 'I': element = 'markers'; break;
+		case 'C': element = 'chat'; break;
+		case 'P': element = 'players'; break;
+		case 'L': element = 'layers'; break;
+		default: return;
+	}
+
+	e.preventDefault();
+	store.commit(MutationTypes.TOGGLE_UI_ELEMENT_VISIBILITY, element);
+};
+
+// Watchers
+watch(title, (newTitle) => document.title = newTitle);
+watch(currentUrl, (url) => window.history.replaceState({}, '', url));
+
+watch(currentServer, (newServer?: LiveAtlasServerDefinition) => {
+	if (!newServer) return;
+	clearPlayerImageCache();
+	loadingAttempts.value = 0;
+	window.history.replaceState({}, '', newServer.id);
+	loadConfiguration();
+}, { deep: true });
+
+watch(configurationHash, async (newHash, oldHash) => {
+	if (newHash && oldHash) {
+		await loadConfiguration();
+	}
+});
+
+watch(loggedIn, async () => {
+	if (!loading.value) {
+		console.log('Login state changed. Reloading configuration');
+		await loadConfiguration();
+	}
+});
+
+watch(loginRequired, (newValue) => {
+	if (newValue) {
+		store.commit(MutationTypes.SET_UI_ELEMENT_VISIBILITY, {
+			element: 'maps',
+			state: false,
+		});
+		store.dispatch(ActionTypes.LOGIN, null);
+		notify('Login required');
+		showSplashError('Login required', true, 1);
+	} else {
+		store.commit(MutationTypes.HIDE_UI_MODAL, 'login');
+	}
+});
+
+watch(playerImageUrl, () => {
+	clearPlayerImageCache();
+});
+
+// Init
+handleUrl();
+onResize();
+
+onMounted(() => {
+	window.addEventListener('resize', onResize);
+	window.addEventListener('keydown', onKeydown);
+	window.addEventListener('hashchange', handleUrl);
+	loadConfiguration();
+});
+
+onBeforeUnmount(() => {
+	store.dispatch(ActionTypes.STOP_UPDATES, undefined);
+	clearTimeout(Number(loadingTimeout));
+	window.removeEventListener('resize', onResize);
+	window.removeEventListener('keydown', onKeydown);
+	window.removeEventListener('hashchange', handleUrl);
 });
 </script>

@@ -30,100 +30,73 @@
 	</section>
 </template>
 
-<script lang="ts">
-	import {defineComponent, ref, computed, watch} from "vue";
-	import {useStore} from "@/store";
-	import {ActionTypes} from "@/store/action-types";
-	import ChatMessage from "@/components/chat/ChatMessage.vue";
-	import ChatError from "@/errors/ChatError";
+<script setup lang="ts">
+import {ref, computed, watch} from "vue";
+import {useStore} from "@/store";
+import {ActionTypes} from "@/store/action-types";
+import ChatMessage from "@/components/chat/ChatMessage.vue";
+import ChatError from "@/errors/ChatError";
 
-	export default defineComponent({
-		components: {
-			ChatMessage
-		},
-		setup() {
-			const store = useStore(),
-				componentSettings = computed(() => store.state.components.chatBox),
-				chatBoxVisible = computed(() => store.state.ui.visibleElements.has('chat')),
+const store = useStore();
+const componentSettings = computed(() => store.state.components.chatBox);
+const chatBoxVisible = computed(() => store.state.ui.visibleElements.has('chat'));
 
-				loginRequired = computed(() => {
-					return store.state.components.chatSending && store.state.components.chatSending.loginRequired
-						&& !store.state.loggedIn;
-				}),
-				sendingEnabled = computed(() => store.state.components.chatSending && !loginRequired.value),
-				maxMessageLength = computed(() => store.state.components.chatSending?.maxLength),
+const loginRequired = computed(() => {
+	return store.state.components.chatSending && store.state.components.chatSending.loginRequired
+		&& !store.state.loggedIn;
+});
 
-				chatInput = ref<HTMLInputElement | null>(null),
-				enteredMessage = ref<string>(""),
-				sendingMessage = ref<boolean>(false),
-				sendingError = ref<string | null>(null),
+const sendingEnabled = computed(() => store.state.components.chatSending && !loginRequired.value);
+const maxMessageLength = computed(() => store.state.components.chatSending?.maxLength);
 
-				chatMessages = computed(() => {
-					if(componentSettings.value!.messageHistory) {
-						return store.state.chat.messages.slice(0, componentSettings.value!.messageHistory);
-					} else {
-						return store.state.chat.messages;
-					}
-				}),
+const chatInput = ref<HTMLInputElement | null>(null);
+const enteredMessage = ref<string>("");
+const sendingMessage = ref<boolean>(false);
+const sendingError = ref<string | null>(null);
 
-				messageSend = computed(() => store.state.messages.chatSend),
-				messagePlaceholder = computed(() => store.state.messages.chatPlaceholder),
-				messageNoMessages = computed(() => store.state.messages.chatNoMessages),
-				messageLogin = computed(() => store.state.messages.chatLogin),
+const chatMessages = computed(() => {
+	if (componentSettings.value!.messageHistory) {
+		return store.state.chat.messages.slice(0, componentSettings.value!.messageHistory);
+	} else {
+		return store.state.chat.messages;
+	}
+});
 
-				sendMessage = async () => {
-					const message = enteredMessage.value.trim().substring(0, maxMessageLength.value);
+const messageSend = computed(() => store.state.messages.chatSend);
+const messagePlaceholder = computed(() => store.state.messages.chatPlaceholder);
+const messageNoMessages = computed(() => store.state.messages.chatNoMessages);
+const messageLogin = computed(() => store.state.messages.chatLogin);
 
-					if(!message) {
-						return;
-					}
+const sendMessage = async () => {
+	const message = enteredMessage.value.trim().substring(0, maxMessageLength.value);
+	if (!message) return;
 
-					sendingMessage.value = true;
-					sendingError.value = null;
+	sendingMessage.value = true;
+	sendingError.value = null;
 
-					try {
-						await store.dispatch(ActionTypes.SEND_CHAT_MESSAGE, message);
-						enteredMessage.value = "";
-						sendingError.value = null;
-					} catch(e) {
-						if(e instanceof ChatError) {
-							sendingError.value = e.message;
-						} else {
-							sendingError.value = store.state.messages.chatErrorUnknown;
-						}
-					} finally {
-						sendingMessage.value = false;
-
-						requestAnimationFrame(() => chatInput.value!.focus());
-					}
-				},
-
-				login = () => store.dispatch(ActionTypes.LOGIN, null);
-
-			watch(chatBoxVisible, newValue => {
-				if(newValue && sendingEnabled.value) {
-					requestAnimationFrame(() => chatInput.value!.focus());
-				}
-			});
-
-			return {
-				chatInput,
-				enteredMessage,
-				sendMessage,
-				login,
-				chatMessages,
-				loginRequired,
-				sendingEnabled,
-				sendingMessage,
-				sendingError,
-				maxMessageLength,
-				messageLogin,
-				messageSend,
-				messageNoMessages,
-				messagePlaceholder,
-			}
+	try {
+		await store.dispatch(ActionTypes.SEND_CHAT_MESSAGE, message);
+		enteredMessage.value = "";
+		sendingError.value = null;
+	} catch (e) {
+		if (e instanceof ChatError) {
+			sendingError.value = e.message;
+		} else {
+			sendingError.value = store.state.messages.chatErrorUnknown;
 		}
-	})
+	} finally {
+		sendingMessage.value = false;
+		requestAnimationFrame(() => chatInput.value?.focus());
+	}
+};
+
+const login = () => store.dispatch(ActionTypes.LOGIN, null);
+
+watch(chatBoxVisible, (newValue) => {
+	if (newValue && sendingEnabled.value) {
+		requestAnimationFrame(() => chatInput.value?.focus());
+	}
+});
 </script>
 
 <style lang="scss">

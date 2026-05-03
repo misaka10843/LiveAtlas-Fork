@@ -21,34 +21,16 @@
 	</svg>
 </template>
 
-<script>
+<script setup lang="ts">
 import {computed} from "vue";
 
-export default {
-	name: 'svg-icon',
+const props = defineProps<{
+	name: string;
+	title?: string | null;
+}>();
 
-	props: {
-		name: {
-			type: String,
-			required: true
-		},
-
-		title: {
-			type: String,
-			default: null
-		}
-	},
-
-	setup(props) {
-		const iconPath = computed(() => `#icon--${props.name}`),
-			className = computed(() => `svg-icon svg-icon--${props.name}`);
-
-		return {
-			iconPath,
-			className
-		}
-	}
-};
+const iconPath = computed(() => `#icon--${props.name}`);
+const className = computed(() => `svg-icon svg-icon--${props.name}`);
 </script>
 
 <style>

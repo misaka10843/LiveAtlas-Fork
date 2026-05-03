@@ -18,81 +18,62 @@
 	<MapMarkers :layer-group="layerGroup" :set="markerSet"></MapMarkers>
 </template>
 
-<script lang="ts">
-import {defineComponent, computed, onMounted, onUnmounted, watch} from "vue";
+<script setup lang="ts">
+import {computed, onMounted, onUnmounted, watch} from "vue";
 import {LiveAtlasMarkerSet} from "@/index";
 import {useStore} from "@/store";
 import LiveAtlasLeafletMap from "@/leaflet/LiveAtlasLeafletMap";
 import LiveAtlasLayerGroup from "@/leaflet/layer/LiveAtlasLayerGroup";
 import MapMarkers from "@/components/map/marker/MapMarkers.vue";
 
-export default defineComponent({
-	components: {
-		MapMarkers,
-	},
+const props = defineProps<{
+	leaflet: LiveAtlasLeafletMap;
+	markerSet: LiveAtlasMarkerSet;
+}>();
 
-	props: {
-		leaflet: {
-			type: Object as () => LiveAtlasLeafletMap,
-			required: true,
-		},
+const store = useStore();
 
-		markerSet: {
-			type: Object as () => LiveAtlasMarkerSet,
-			required: true,
-		}
-	},
+const markerSettings = computed(() => store.state.components.markers);
 
-	setup(props) {
-		const store = useStore(),
-			markerSettings = computed(() => store.state.components.markers),
-			layerGroup = new LiveAtlasLayerGroup({
-				id: props.markerSet.id,
-				minZoom: props.markerSet.minZoom,
-				maxZoom: props.markerSet.maxZoom,
-				showLabels: props.markerSet.showLabels || store.state.components.markers.showLabels,
-				priority: props.markerSet.priority,
-			});
+const layerGroup = new LiveAtlasLayerGroup({
+	id: props.markerSet.id,
+	minZoom: props.markerSet.minZoom,
+	maxZoom: props.markerSet.maxZoom,
+	showLabels: props.markerSet.showLabels || store.state.components.markers.showLabels,
+	priority: props.markerSet.priority,
+});
 
-		watch(props.markerSet, newValue => {
-			if(newValue && layerGroup) {
-				layerGroup.update({
-					id: props.markerSet.id,
-					minZoom: props.markerSet.minZoom,
-					maxZoom: props.markerSet.maxZoom,
-					showLabels: props.markerSet.showLabels || store.state.components.markers.showLabels,
-					priority: props.markerSet.priority,
-				});
-
-				if(newValue.hidden) {
-					props.leaflet.getLayerManager()
-						.addHiddenLayer(layerGroup, newValue.label, props.markerSet.priority);
-				} else {
-					props.leaflet.getLayerManager()
-						.addLayer(layerGroup, true, newValue.label, props.markerSet.priority);
-				}
-			}
-		}, {deep: true});
-
-		onMounted(() => {
-			if(props.markerSet.hidden) {
-				props.leaflet.getLayerManager()
-					.addHiddenLayer(layerGroup, props.markerSet.label, props.markerSet.priority);
-			} else {
-				props.leaflet.getLayerManager()
-					.addLayer(layerGroup, true, props.markerSet.label, props.markerSet.priority);
-			}
+watch(() => props.markerSet, (newValue) => {
+	if (newValue && layerGroup) {
+		layerGroup.update({
+			id: props.markerSet.id,
+			minZoom: props.markerSet.minZoom,
+			maxZoom: props.markerSet.maxZoom,
+			showLabels: props.markerSet.showLabels || store.state.components.markers.showLabels,
+			priority: props.markerSet.priority,
 		});
 
-		onUnmounted(() => props.leaflet.getLayerManager().removeLayer(layerGroup));
-
-		return {
-			markerSettings,
-			layerGroup,
+		if (newValue.hidden) {
+			props.leaflet.getLayerManager()
+				.addHiddenLayer(layerGroup, newValue.label, props.markerSet.priority);
+		} else {
+			props.leaflet.getLayerManager()
+				.addLayer(layerGroup, true, newValue.label, props.markerSet.priority);
 		}
-	},
-	render() {
-		return null;
 	}
-})
+}, { deep: true });
+
+onMounted(() => {
+	if (props.markerSet.hidden) {
+		props.leaflet.getLayerManager()
+			.addHiddenLayer(layerGroup, props.markerSet.label, props.markerSet.priority);
+	} else {
+		props.leaflet.getLayerManager()
+			.addLayer(layerGroup, true, props.markerSet.label, props.markerSet.priority);
+	}
+});
+
+onUnmounted(() => {
+	props.leaflet.getLayerManager().removeLayer(layerGroup);
+});
 </script>

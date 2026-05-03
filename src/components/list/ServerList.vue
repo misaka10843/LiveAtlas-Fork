@@ -20,24 +20,12 @@
 	</RadioList>
 </template>
 
-<script lang="ts">
-import {defineComponent} from 'vue';
+<script setup lang="ts">
 import {LiveAtlasServerDefinition} from "@/index";
 import ServerListItem from './ServerListItem.vue';
 import RadioList from "@/components/util/RadioList.vue";
 
-export default defineComponent({
-	name: 'ServerList',
-	components: {
-		RadioList,
-		ServerListItem
-	},
-
-	props: {
-		servers: {
-			type: Object as () => Map<string, LiveAtlasServerDefinition>,
-			required: true
-		}
-	}
-});
+defineProps<{
+	servers: Map<string, LiveAtlasServerDefinition>;
+}>();
 </script>

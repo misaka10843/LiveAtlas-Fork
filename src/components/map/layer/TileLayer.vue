@@ -14,57 +14,48 @@
   - limitations under the License.
   -->
 
-<script lang="ts">
-import {computed, defineComponent, onUnmounted, watch} from "vue";
+<script setup lang="ts">
+import {computed, onUnmounted, watch} from "vue";
 import {useStore} from "@/store";
 import {LiveAtlasTileLayerOptions} from "@/leaflet/tileLayer/LiveAtlasTileLayer";
 import LiveAtlasLeafletMap from "@/leaflet/LiveAtlasLeafletMap";
-import LiveAtlasMapDefinition from "@/model/LiveAtlasMapDefinition";
 
-export default defineComponent({
-	props: {
-		options: {
-			type: Object as () => LiveAtlasTileLayerOptions,
-			required: true
-		},
-		leaflet: {
-			type: Object as () => LiveAtlasLeafletMap,
-			required: true,
-		}
-	},
+const props = defineProps<{
+	options: LiveAtlasTileLayerOptions;
+	leaflet: LiveAtlasLeafletMap;
+}>();
 
-	setup(props) {
-		const store = useStore(),
-			active = computed(() => {
-				const currentMap = store.state.currentMap;
-				return currentMap && currentMap.name === props.options.name && currentMap.world.name === props.options.world.name;
-			});
+const store = useStore();
 
-		let layer = store.state.currentMapProvider!.createTileLayer(Object.freeze(JSON.parse(JSON.stringify(props.options))));
-
-		const enableLayer = () => {
-			console.log('Enabling TileLayer:', props.options.name);
-			props.leaflet.addLayer(layer);
-		},
-			disableLayer = () => {
-			console.log('Disabling TileLayer:', props.options.name);
-			layer.remove();
-		};
-
-		watch(active, (newValue, oldValue) => {
-			console.log(`TileLayer ${props.options.name} active changed: ${oldValue} -> ${newValue}`);
-			newValue ? enableLayer() : disableLayer();
-		});
-
-		if(active.value) {
-			enableLayer();
-		}
-
-		onUnmounted(() => disableLayer());
-	},
-
-	render() {
-		return null;
-	},
+const active = computed(() => {
+	const currentMap = store.state.currentMap;
+	return currentMap && currentMap.name === props.options.name && currentMap.world.name === props.options.world.name;
 });
+
+const layer = store.state.currentMapProvider!.createTileLayer(Object.freeze(JSON.parse(JSON.stringify(props.options))));
+
+const enableLayer = () => {
+	console.log('Enabling TileLayer:', props.options.name);
+	props.leaflet.addLayer(layer);
+};
+
+const disableLayer = () => {
+	console.log('Disabling TileLayer:', props.options.name);
+	layer.remove();
+};
+
+watch(active, (newValue, oldValue) => {
+	console.log(`TileLayer ${props.options.name} active changed: ${oldValue} -> ${newValue}`);
+	newValue ? enableLayer() : disableLayer();
+});
+
+if (active.value) {
+	enableLayer();
+}
+
+onUnmounted(() => disableLayer());
 </script>
+
+<template>
+	<!-- This component doesn't render anything -->
+</template>

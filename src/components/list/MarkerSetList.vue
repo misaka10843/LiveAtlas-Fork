@@ -36,92 +36,61 @@
 	</template>
 </template>
 
-<script lang="ts">
-import {ComponentPublicInstance, defineComponent, nextTick, onMounted, ref, onUnmounted, watch} from 'vue';
+<script setup lang="ts">
+import {ComponentPublicInstance, nextTick, onMounted, ref, watch} from 'vue';
 import {LiveAtlasMarkerSet} from "@/index";
 import {nonReactiveState} from "@/store/state";
 import RadioList from "@/components/util/RadioList.vue";
 import MarkerList from "@/components/list/MarkerList.vue";
 import SvgIcon from "@/components/SvgIcon.vue";
 
-export default defineComponent({
-	name: 'MarkerSetList',
-	components: {
-		SvgIcon,
-		MarkerList,
-		RadioList,
-	},
+const props = defineProps<{
+	markerSets: Map<string, LiveAtlasMarkerSet>;
+	ariaLabelledby?: string;
+}>();
 
-	props: {
-		markerSets: {
-			type: Object as () => Map<string, LiveAtlasMarkerSet>,
-			required: true
-		},
-		ariaLabelledby: {
-			type: String,
-			default: '',
-		}
-	},
+const markerCounts = ref<Map<LiveAtlasMarkerSet, number>>(new Map());
+const currentSet = ref<LiveAtlasMarkerSet | undefined>(undefined);
+const list = ref<ComponentPublicInstance | null>(null);
+const subHeader = ref<HTMLElement | null>(null);
+const backButton = ref<HTMLButtonElement | null>(null);
 
-	setup(props) {
-		const markerCounts = ref<Map<LiveAtlasMarkerSet, number>>(new Map()),
-			currentSet = ref<LiveAtlasMarkerSet | undefined>(undefined),
-			list = ref<ComponentPublicInstance | null>(null),
-			subHeader = ref<HTMLElement | null>(null),
-			backButton = ref<HTMLButtonElement | null>(null);
+const checkSet = (set: LiveAtlasMarkerSet) => {
+	const markers = nonReactiveState.markers.get(set.id);
+	const markerCount = markers ? markers.size : 0;
+	markerCounts.value.set(set, markerCount);
+};
 
-		const checkSets = () => {
-			props.markerSets?.forEach((set) => checkSet(set));
-		};
+const checkSets = () => {
+	props.markerSets?.forEach((set) => checkSet(set));
+};
 
-		const checkSet = (set: LiveAtlasMarkerSet) => {
-			const markers = nonReactiveState.markers.get(set.id),
-				markerCount = markers ? markers.size : 0;
-
-			markerCounts.value.set(set, markerCount);
-		};
-
-
-
-		const onSubmenuKeydown = (e: KeyboardEvent) => {
-			if(e.key === 'Backspace') {
-				currentSet.value = undefined;
-				e.preventDefault();
-			}
-		}
-
-		const updateFocus = (newValue?: LiveAtlasMarkerSet, oldValue?: LiveAtlasMarkerSet) => {
-			let focusTarget;
-
-			if(newValue) {
-				focusTarget = subHeader.value!.parentNode!.querySelector('.menu input') || backButton.value;
-			} else if(oldValue) {
-				focusTarget = list.value!.$el.parentNode.querySelector(`[id="marker-set-${oldValue.id}"]`);
-			}
-
-			if(focusTarget) {
-				(focusTarget as HTMLElement).focus();
-			}
-		}
-
-		watch(props.markerSets, () => checkSets());
-		watch(currentSet, (newValue, oldValue) => nextTick(() => updateFocus(newValue, oldValue)));
-
-		onMounted(() => {
-			checkSets();
-		});
-		onUnmounted(() => {
-		});
-
-		return {
-			markerCounts,
-			currentSet,
-			list,
-			subHeader,
-			backButton,
-			onSubmenuKeydown,
-		}
+const onSubmenuKeydown = (e: KeyboardEvent) => {
+	if (e.key === 'Backspace') {
+		currentSet.value = undefined;
+		e.preventDefault();
 	}
+};
+
+const updateFocus = (newValue?: LiveAtlasMarkerSet, oldValue?: LiveAtlasMarkerSet) => {
+	let focusTarget;
+
+	if (newValue && subHeader.value) {
+		focusTarget = subHeader.value.parentNode!.querySelector('.menu input') || backButton.value;
+	} else if (oldValue && list.value) {
+		focusTarget = list.value.$el.parentNode.querySelector(`[id="marker-set-${oldValue.id}"]`);
+	}
+
+	if (focusTarget) {
+		(focusTarget as HTMLElement).focus();
+	}
+};
+
+watch(() => props.markerSets, () => checkSets(), { deep: true });
+watch(currentSet, (newValue, oldValue) => nextTick(() => updateFocus(newValue, oldValue)));
+
+onMounted(() => {
+	checkSets();
 });
 </script>
 

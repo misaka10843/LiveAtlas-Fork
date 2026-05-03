@@ -23,28 +23,13 @@
 	</SidebarSection>
 </template>
 
-<script lang="ts">
-import {computed, defineComponent} from 'vue';
+<script setup lang="ts">
+import {computed} from 'vue';
 import {useStore} from "@/store";
 import SidebarSection from "@/components/sidebar/SidebarSection.vue";
 import ServerList from "@/components/list/ServerList.vue";
 
-export default defineComponent({
-	name: 'ServersSection',
-	components: {
-		ServerList,
-		SidebarSection,
-	},
-
-	setup() {
-		const store = useStore(),
-			heading = computed(() => store.state.messages.serversHeading),
-			servers = computed(() => store.state.servers);
-
-		return {
-			heading,
-			servers
-		}
-	}
-});
+const store = useStore();
+const heading = computed(() => store.state.messages.serversHeading);
+const servers = computed(() => store.state.servers);
 </script>

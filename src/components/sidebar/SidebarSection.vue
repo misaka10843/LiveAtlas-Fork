@@ -36,51 +36,27 @@
 	</section>
 </template>
 
-<script lang="ts">
-import {defineComponent, computed} from "vue";
+<script setup lang="ts">
+import {computed} from "vue";
 import {LiveAtlasSidebarSection} from "@/index";
 import {useStore} from "@/store";
 import SvgIcon from "@/components/SvgIcon.vue";
-import '@/assets/icons/arrow.svg';
 import {MutationTypes} from "@/store/mutation-types";
+import '@/assets/icons/arrow.svg';
 
-export default defineComponent({
-	name: 'SidebarSection',
-	components: {SvgIcon},
-	props: {
-		name: {
-			type: String as () => LiveAtlasSidebarSection,
-			required: true,
-		},
-		collapsible: {
-			type: Boolean,
-			required: false,
-			default: true,
-		}
-	},
+const props = defineProps<{
+	name: LiveAtlasSidebarSection;
+	collapsible?: boolean;
+}>();
 
-	setup(props) {
-		const store = useStore(),
-			title = computed(() => store.state.messages.toggleTitle),
-			collapsed = computed(() => store.state.ui.sidebar[props.name].collapsed),
-			smallScreen = computed(() => store.state.ui.smallScreen);
+const store = useStore();
+const title = computed(() => store.state.messages.toggleTitle);
+const collapsed = computed(() => store.state.ui.sidebar[props.name].collapsed);
 
-		const toggle = () => {
-			if(!props.collapsible) {
-				return;
-			}
-
-			store.commit(MutationTypes.TOGGLE_SIDEBAR_SECTION_COLLAPSED_STATE, props.name);
-		}
-
-		return {
-			title,
-			collapsed,
-			smallScreen,
-			toggle,
-		}
-	}
-});
+const toggle = () => {
+	if (props.collapsible === false) return;
+	store.commit(MutationTypes.TOGGLE_SIDEBAR_SECTION_COLLAPSED_STATE, props.name);
+};
 </script>
 
 <style lang="scss">

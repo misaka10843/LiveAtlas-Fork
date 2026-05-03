@@ -33,8 +33,8 @@
 	</section>
 </template>
 
-<script lang="ts">
-import {computed, defineComponent} from "vue";
+<script setup lang="ts">
+import {computed} from "vue";
 import {LiveAtlasPlayer} from "@/index";
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
@@ -43,59 +43,39 @@ import SvgIcon from "@/components/SvgIcon.vue";
 import "@/assets/icons/cross.svg";
 import PlayerImage from "@/components/PlayerImage.vue";
 
-export default defineComponent({
-	name: 'FollowTargetSection',
-	components: {PlayerImage, SvgIcon},
-	props: {
-		target: {
-			type: Object as () => LiveAtlasPlayer,
-			required: true
-		}
-	},
-	setup(props) {
-		const store = useStore(),
-			imagesEnabled = computed(() => store.state.components.players.showImages),
+const props = defineProps<{
+	target: LiveAtlasPlayer;
+}>();
 
-			heading = computed(() => store.state.messages.followingHeading),
-			messageUnfollow = computed(() => store.state.messages.followingUnfollow),
-			messageUnfollowTitle = computed(() => store.state.messages.followingTitleUnfollow),
-			messageHidden = computed(() => store.state.messages.followingHidden),
+const store = useStore();
 
-			status = computed(() => {
-				if (props.target.hidden) {
-					return messageHidden.value;
-				}
+const imagesEnabled = computed(() => store.state.components.players.showImages);
+const heading = computed(() => store.state.messages.followingHeading);
+const messageUnfollow = computed(() => store.state.messages.followingUnfollow);
+const messageUnfollowTitle = computed(() => store.state.messages.followingTitleUnfollow);
+const messageHidden = computed(() => store.state.messages.followingHidden);
 
-				const world = store.state.worlds.get(props.target.location.world || '');
-				return world ? world.displayName : messageHidden.value;
-			}),
-
-			location = computed(() => {
-				if (props.target.hidden) {
-					return '';
-				}
-
-				return `${Math.floor(props.target.location.x)}, ${props.target.location.y}, ${Math.floor(props.target.location.z)}`;
-			}),
-
-			unfollow = () => {
-				store.commit(MutationTypes.CLEAR_FOLLOW_TARGET, undefined);
-			};
-
-		return {
-			imagesEnabled,
-			unfollow,
-			heading,
-			messageUnfollow,
-			messageUnfollowTitle,
-			messageHidden,
-			status,
-			location,
-			copySuccess: clipboardSuccess(store),
-			copyError: clipboardError(store),
-		}
-	},
+const status = computed(() => {
+	if (props.target.hidden) {
+		return messageHidden.value;
+	}
+	const world = store.state.worlds.get(props.target.location.world || '');
+	return world ? world.displayName : messageHidden.value;
 });
+
+const location = computed(() => {
+	if (props.target.hidden) {
+		return '';
+	}
+	return `${Math.floor(props.target.location.x)}, ${props.target.location.y}, ${Math.floor(props.target.location.z)}`;
+});
+
+const unfollow = () => {
+	store.commit(MutationTypes.CLEAR_FOLLOW_TARGET, undefined);
+};
+
+const copySuccess = clipboardSuccess(store);
+const copyError = clipboardError(store);
 </script>
 
 <style lang="scss" scoped>
@@ -129,6 +109,7 @@ export default defineComponent({
 					right: -1rem;
 					bottom: -1rem;
 					left: -1rem;
+					image-rendering: auto;
 				}
 			}
 

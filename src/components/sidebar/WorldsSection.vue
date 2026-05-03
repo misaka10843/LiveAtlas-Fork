@@ -24,39 +24,21 @@
 	</SidebarSection>
 </template>
 
-<script lang="ts">
-import {computed, defineComponent} from 'vue';
+<script setup lang="ts">
+import {computed} from 'vue';
 import {useStore} from "@/store";
 import SidebarSection from "@/components/sidebar/SidebarSection.vue";
 import WorldList from "@/components/list/WorldList.vue";
 
-export default defineComponent({
-	name: 'WorldsSection',
-	components: {
-		WorldList,
-		SidebarSection,
-	},
-
-	props: {
-		prefix: {
-			type: String,
-			default: 'map',
-		}
-	},
-
-	setup() {
-		const store = useStore(),
-			heading = computed(() => store.state.messages.worldsHeading),
-			skeleton = computed(() => store.state.messages.worldsSkeleton),
-			worlds = computed(() => store.state.worlds),
-			currentServer = computed(() => store.state.currentServer ? store.state.currentServer.id : undefined);
-
-		return {
-			heading,
-			skeleton,
-			worlds,
-			currentServer
-		}
+defineProps({
+	prefix: {
+		type: String,
+		default: 'map',
 	}
 });
+
+const store = useStore();
+const heading = computed(() => store.state.messages.worldsHeading);
+const skeleton = computed(() => store.state.messages.worldsSkeleton);
+const worlds = computed(() => store.state.worlds);
 </script>

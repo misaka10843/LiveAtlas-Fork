@@ -24,67 +24,50 @@
 	<div v-else class="section__skeleton">{{ messageSkeletonPlayers }}</div>
 </template>
 
-<script lang="ts">
-import {ref, computed, defineComponent, watch} from "vue";
+<script setup lang="ts">
+import {ref, computed, watch} from "vue";
 import {LiveAtlasPlayer} from "@/index";
 import {useStore} from "@/store";
 import PlayerListItem from "./PlayerListItem.vue";
 import RadioList from "@/components/util/RadioList.vue";
 
-export default defineComponent({
-	components: {
-		RadioList,
-		PlayerListItem
+const props = defineProps({
+	search: {
+		type: Boolean,
+		default: true,
 	},
-	props: {
-		search: {
-			type: Boolean,
-			default: true,
-		},
-		players: {
-			type: Object as () => LiveAtlasPlayer[],
-			required: true,
-		},
-		ariaLabelledby: {
-			type: String,
-			default: '',
-		}
+	players: {
+		type: Array as () => LiveAtlasPlayer[],
+		required: true,
 	},
+	ariaLabelledby: {
+		type: String,
+		default: '',
+	}
+});
 
-	setup(props) {
-		const store = useStore(),
-			messageSkeletonPlayers = computed(() => store.state.messages.playersSkeleton),
-			messageSkeletonPlayersSearch = computed(() => store.state.messages.playersSearchSkeleton),
-			messagePlayersSearchPlaceholder = computed(() => store.state.messages.playersSearchPlaceholder),
+const store = useStore();
+const messageSkeletonPlayers = computed(() => store.state.messages.playersSkeleton);
+const messageSkeletonPlayersSearch = computed(() => store.state.messages.playersSearchSkeleton);
+const messagePlayersSearchPlaceholder = computed(() => store.state.messages.playersSearchPlaceholder);
 
-			searchQuery = ref(""),
-			searchInput = ref<HTMLInputElement | null>(null),
+const searchQuery = ref("");
+const searchInput = ref<HTMLInputElement | null>(null);
 
-			filteredPlayers = computed(() => {
-				const query = searchQuery.value.toLowerCase();
+const filteredPlayers = computed(() => {
+	const query = searchQuery.value.toLowerCase();
+	return query ? props.players.filter(p => {
+		return p.name.toLowerCase().indexOf(query) > -1;
+	}) : props.players;
+});
 
-				return query ? props.players.filter(p => {
-					return p.name.toLowerCase().indexOf(query) > -1;
-				}) : props.players;
-			}),
+const onKeydown = (e: KeyboardEvent) => {
+	e.stopImmediatePropagation();
+};
 
-			onKeydown = (e: KeyboardEvent) => {
-				e.stopImmediatePropagation();
-			};
-
-		watch(searchQuery, () => searchInput.value!.nextElementSibling!.scrollIntoView());
-
-		return {
-			messageSkeletonPlayers,
-			messageSkeletonPlayersSearch,
-			messagePlayersSearchPlaceholder,
-
-			searchQuery,
-			searchInput,
-
-			filteredPlayers,
-			onKeydown
-		}
+watch(searchQuery, () => {
+	if (searchInput.value && searchInput.value.nextElementSibling) {
+		searchInput.value.nextElementSibling.scrollIntoView();
 	}
 });
 </script>

@@ -23,30 +23,15 @@
 	</SidebarSection>
 </template>
 
-<script lang="ts">
-import {computed, defineComponent} from 'vue';
+<script setup lang="ts">
+import {computed} from 'vue';
 import {useStore} from "@/store";
 import SidebarSection from "@/components/sidebar/SidebarSection.vue";
 import MarkerSetList from "@/components/list/MarkerSetList.vue";
 
-export default defineComponent({
-	name: 'MarkersSection',
-	components: {
-		MarkerSetList,
-		SidebarSection,
-	},
-
-	setup() {
-		const store = useStore(),
-			heading = computed(() => store.state.messages.markersHeading),
-			markerSets = computed(() => store.state.markerSets);
-
-		return {
-			heading,
-			markerSets
-		}
-	}
-});
+const store = useStore();
+const heading = computed(() => store.state.messages.markersHeading);
+const markerSets = computed(() => store.state.markerSets);
 </script>
 
 <style lang="scss" scoped>

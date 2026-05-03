@@ -20,38 +20,24 @@
 	</RadioList>
 </template>
 
-<script lang="ts">
-import {defineComponent, computed} from 'vue';
+<script setup lang="ts">
+import {computed} from 'vue';
 import {LiveAtlasWorldDefinition} from "@/index";
 import {useStore} from "@/store";
 import WorldListItem from './WorldListItem.vue';
 import RadioList from "@/components/util/RadioList.vue";
 
-export default defineComponent({
-	name: 'WorldList',
-	components: {
-		RadioList,
-		WorldListItem
+defineProps({
+	prefix: {
+		type: String,
+		default: 'map',
 	},
-
-	props: {
-		prefix: {
-			type: String,
-			default: 'map',
-		},
-		worlds: {
-			type: Object as () => Map<string, LiveAtlasWorldDefinition>,
-			required: true,
-		}
-	},
-
-	setup() {
-		const store = useStore(),
-			currentServer = computed(() => store.state.currentServer ? store.state.currentServer.id : undefined);
-
-		return {
-			currentServer
-		}
+	worlds: {
+		type: Object as () => Map<string, LiveAtlasWorldDefinition>,
+		required: true,
 	}
 });
+
+const store = useStore();
+const currentServer = computed(() => store.state.currentServer ? store.state.currentServer.id : undefined);
 </script>

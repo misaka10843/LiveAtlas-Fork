@@ -15,17 +15,17 @@
   -->
 
 <template>
-	<section class="sidebar" role="none" ref="sidebar">
+	<section class="sidebar" role="none" ref="sidebarElement">
 		<header class="sidebar__buttons">
-			<button ref="maps-button" v-if="mapCount > 1 || serverCount > 1" type="button"
+			<button v-if="mapCount > 1 || serverCount > 1" type="button"
               class="button--maps" data-section="maps"
               :title="mapCount > 1 ? messageWorlds : messageServers"
               :aria-label="mapCount > 1 ? messageWorlds : messageServers"
               :aria-expanded="mapsVisible"
               @click="handleSectionClick" @keydown="handleSectionKeydown">
-				<SvgIcon ref="maps-icon" :name="mapCount > 1 ? 'maps' : 'servers'"></SvgIcon>
+				<SvgIcon :name="mapCount > 1 ? 'maps' : 'servers'"></SvgIcon>
 			</button>
-			<button ref="markers-button" v-if="markerUIEnabled" type="button"
+			<button v-if="markerUIEnabled" type="button"
               class="button--markers" data-section="markers"
               :title="messageMarkers"
               :aria-label="messageMarkers"
@@ -33,7 +33,7 @@
               @click="handleSectionClick" @keydown="handleSectionKeydown">
 				<SvgIcon name="marker_point"></SvgIcon>
 			</button>
-			<button ref="players-button" v-if="playerMakersEnabled" type="button"
+			<button v-if="playerMakersEnabled" type="button"
               class="button--players" data-section="players"
               :title="messagePlayers" :aria-label="messagePlayers" :aria-expanded="playersVisible"
               @click="handleSectionClick" @keydown="handleSectionKeydown">
@@ -50,8 +50,8 @@
 	</section>
 </template>
 
-<script lang="ts">
-import {computed, defineComponent, nextTick, ref, watch} from "vue";
+<script setup lang="ts">
+import {computed, nextTick, ref, watch} from "vue";
 import {LiveAtlasSidebarSection} from "@/index";
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
@@ -68,115 +68,89 @@ import "@/assets/icons/maps.svg";
 import "@/assets/icons/servers.svg";
 import "@/assets/icons/marker_point.svg";
 
-export default defineComponent({
-	components: {
-		MarkersSection,
-		WorldsSection,
-		ServersSection,
-		PlayersSection,
-		FollowTargetSection,
-		SvgIcon,
-	},
+const store = useStore();
+const sidebarElement = ref<HTMLElement | null>(null);
 
-	setup() {
-		const store = useStore(),
-			sidebar = ref<HTMLElement | null>(null),
+// Computed properties
+const firstLoad = computed(() => store.state.firstLoad);
+const currentlyVisible = computed(() => store.state.ui.visibleElements);
+const previouslyVisible = computed(() => store.state.ui.previouslyVisibleElements);
+const smallScreen = computed(() => store.state.ui.smallScreen);
+const mapCount = computed(() => store.state.maps.size);
+const serverCount = computed(() => store.state.servers.size);
+const following = computed(() => store.state.followTarget);
 
-			firstLoad = computed(() => store.state.firstLoad),
-			currentlyVisible = computed(() => store.state.ui.visibleElements),
-			previouslyVisible = computed(() => store.state.ui.previouslyVisibleElements),
-			smallScreen = computed(() => store.state.ui.smallScreen),
-			mapCount = computed(() => store.state.maps.size),
-			serverCount = computed(() => store.state.servers.size),
-			following = computed(() => store.state.followTarget),
+const messageWorlds = computed(() => store.state.messages.worldsHeading);
+const messageServers = computed(() => store.state.messages.serversHeading);
+const messageMarkers = computed(() => store.state.messages.markersHeading);
+const messagePlayers = computed(() => store.getters.playersHeading);
 
-			messageWorlds = computed(() => store.state.messages.worldsHeading),
-			messageServers = computed(() => store.state.messages.serversHeading),
-			messageMarkers = computed(() => store.state.messages.markersHeading),
-			messagePlayers = computed(() => store.getters.playersHeading),
+const markerUIEnabled = computed(() => store.getters.markerUIEnabled);
+const playerMakersEnabled = computed(() => store.getters.playerMarkersEnabled);
 
-			markerUIEnabled = computed(() => store.getters.markerUIEnabled),
-			playerMakersEnabled = computed(() => store.getters.playerMarkersEnabled),
-
-			playersVisible = computed(() => currentlyVisible.value.has('players')),
-			mapsVisible = computed(() => currentlyVisible.value.has('maps')),
-			markersVisible = computed(() => currentlyVisible.value.has('markers')),
-			followVisible = computed(() => {
-				//Show following alongside playerlist on small screens
-				return (!smallScreen.value && following.value)
-					|| (smallScreen.value && playersVisible.value);
-			});
-
-		//Arrow key section navigation
-		const handleSidebarKeydown = (e: KeyboardEvent) => {
-			if(!e.target || !(e.target as HTMLElement).matches('.section__heading button')) {
-				return;
-			}
-
-			const sectionHeadings: HTMLElement[] = Array.from(sidebar.value!
-				.querySelectorAll('.sidebar__section:not([hidden]) .section__heading button'));
-			handleKeyboardEvent(e, sectionHeadings);
-		};
-
-		//Show sections on ArrowDown from button
-		const handleSectionKeydown = (e: KeyboardEvent) => {
-			const section = (e.target as HTMLElement).dataset.section as LiveAtlasSidebarSection;
-
-			if(e.key === 'ArrowDown' && section) {
-				if(currentlyVisible.value.has(section)) {
-					focusSection(section);
-				} else {
-					store.commit(MutationTypes.SET_UI_ELEMENT_VISIBILITY, {
-						element: section,
-						state: true
-					});
-				}
-			}
-		};
-
-		const handleSectionClick = (e: MouseEvent) => {
-			const section = (e.target as HTMLElement).dataset.section as LiveAtlasSidebarSection;
-
-			if(section) {
-				store.commit(MutationTypes.TOGGLE_UI_ELEMENT_VISIBILITY, section);
-			}
-		}
-
-		//Move focus when sidebar sections become visible
-		const focusSection = (section: LiveAtlasSidebarSection) => focus(`[data-section=${section}] .section__heading button`);
-
-		//Focus sidebar sections when they become visible, except on initial load
-		watch(playersVisible, newValue => newValue && !firstLoad.value && nextTick(() => focusSection('players')));
-		watch(mapsVisible, newValue => newValue && !firstLoad.value && nextTick(() => focusSection('maps')));
-		watch(markersVisible, newValue => newValue && !firstLoad.value && nextTick(() => focusSection('markers')));
-
-		return {
-			sidebar,
-
-			mapCount,
-			serverCount,
-			following,
-
-			messageWorlds,
-			messageServers,
-			messageMarkers,
-			messagePlayers,
-
-			previouslyVisible,
-			playersVisible,
-			mapsVisible,
-			markersVisible,
-			followVisible,
-			playerMakersEnabled,
-			markerUIEnabled,
-
-			handleSidebarKeydown,
-			handleSectionKeydown,
-			handleSectionClick,
-		}
-	},
+const playersVisible = computed(() => currentlyVisible.value.has('players'));
+const mapsVisible = computed(() => currentlyVisible.value.has('maps'));
+const markersVisible = computed(() => currentlyVisible.value.has('markers'));
+const followVisible = computed(() => {
+	return (!smallScreen.value && following.value)
+		|| (smallScreen.value && playersVisible.value);
 });
 
+// Methods
+const focusSection = (section: LiveAtlasSidebarSection) => {
+	focus(`[data-section=${section}] .section__heading button`);
+};
+
+const handleSidebarKeydown = (e: KeyboardEvent) => {
+	if (!e.target || !(e.target as HTMLElement).matches('.section__heading button')) {
+		return;
+	}
+
+	const sectionHeadings: HTMLElement[] = Array.from(sidebarElement.value!
+		.querySelectorAll('.sidebar__section:not([hidden]) .section__heading button'));
+	handleKeyboardEvent(e, sectionHeadings);
+};
+
+const handleSectionKeydown = (e: KeyboardEvent) => {
+	const section = (e.target as HTMLElement).dataset.section as LiveAtlasSidebarSection;
+
+	if (e.key === 'ArrowDown' && section) {
+		if (currentlyVisible.value.has(section)) {
+			focusSection(section);
+		} else {
+			store.commit(MutationTypes.SET_UI_ELEMENT_VISIBILITY, {
+				element: section,
+				state: true
+			});
+		}
+	}
+};
+
+const handleSectionClick = (e: MouseEvent) => {
+	const section = (e.currentTarget as HTMLElement).dataset.section as LiveAtlasSidebarSection;
+	if (section) {
+		store.commit(MutationTypes.TOGGLE_UI_ELEMENT_VISIBILITY, section);
+	}
+};
+
+// Watchers
+watch(playersVisible, (newValue) => {
+	if (newValue && !firstLoad.value) {
+		nextTick(() => focusSection('players'));
+	}
+});
+
+watch(mapsVisible, (newValue) => {
+	if (newValue && !firstLoad.value) {
+		nextTick(() => focusSection('maps'));
+	}
+});
+
+watch(markersVisible, (newValue) => {
+	if (newValue && !firstLoad.value) {
+		nextTick(() => focusSection('markers'));
+	}
+});
 </script>
 
 <style lang="scss">

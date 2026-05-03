@@ -18,48 +18,38 @@
 	<img width="16" height="16" :src="image" alt="" />
 </template>
 
-<script lang="ts">
-import {onMounted, ref, computed, defineComponent, watch} from "vue";
+<script setup lang="ts">
+import {onMounted, ref, computed, watch} from "vue";
 import {LiveAtlasPlayer} from "@/index";
 import {useStore} from "@/store";
 import {getPlayerImage} from "@/util/images";
 import defaultImage from '@/assets/images/player_face.png';
 
-export default defineComponent({
-	name: 'PlayerImage',
-	components: {},
-	props: {
-		player: {
-			type: Object as () => LiveAtlasPlayer | string,
-			required: true
-		}
-	},
-	setup(props) {
-		const store = useStore(),
-			image = ref(defaultImage),
-			name = computed(() => typeof props.player === 'string' ? props.player : props.player.name),
-			imagesEnabled = computed(() => store.state.components.players.showImages),
-			imageUrl = computed(() => store.state.components.players.imageUrl),
+const props = defineProps<{
+	player: LiveAtlasPlayer | string;
+}>();
 
-			updatePlayerImage = async () => {
-				image.value = defaultImage;
+const store = useStore();
+const image = ref(defaultImage);
 
-				if (imagesEnabled.value) {
-					try {
-						const result = await getPlayerImage(props.player, 'small');
-						image.value = result.src;
-					} catch (e) {
-					}
-				}
-			};
+const name = computed(() => typeof props.player === 'string' ? props.player : props.player.name);
+const imagesEnabled = computed(() => store.state.components.players.showImages);
+const imageUrl = computed(() => store.state.components.players.imageUrl);
 
-		watch(name, () => updatePlayerImage());
-		watch(imageUrl, () => updatePlayerImage());
-		onMounted(() => updatePlayerImage());
+const updatePlayerImage = async () => {
+	image.value = defaultImage;
 
-		return {
-			image
+	if (imagesEnabled.value) {
+		try {
+			const result = await getPlayerImage(props.player, 'small');
+			image.value = result.src;
+		} catch (e) {
+			// Ignore errors, stay with default image
 		}
 	}
-});
+};
+
+watch(name, () => updatePlayerImage());
+watch(imageUrl, () => updatePlayerImage());
+onMounted(() => updatePlayerImage());
 </script>

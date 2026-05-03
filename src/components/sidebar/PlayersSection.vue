@@ -24,35 +24,16 @@
 	</SidebarSection>
 </template>
 
-<script lang="ts">
-import {computed, defineComponent} from "vue";
+<script setup lang="ts">
+import {computed} from "vue";
 import {useStore} from "@/store";
 import SidebarSection from "@/components/sidebar/SidebarSection.vue";
 import PlayerList from "@/components/list/PlayerList.vue";
 
-export default defineComponent({
-	components: {
-		PlayerList,
-		SidebarSection,
-	},
-
-	setup() {
-		const store = useStore(),
-			messageHeading = computed(() => store.getters.playersHeading),
-
-			searchEnabled = computed(() => store.state.ui.playersSearch),
-
-			players = computed(() => store.state.sortedPlayers),
-			maxPlayers = computed(() => store.state.maxPlayers || 0);
-
-		return {
-			messageHeading,
-			searchEnabled,
-			players,
-			maxPlayers
-		}
-	}
-});
+const store = useStore();
+const messageHeading = computed(() => store.getters.playersHeading);
+const searchEnabled = computed(() => store.state.ui.playersSearch);
+const players = computed(() => store.state.sortedPlayers);
 </script>
 
 <style lang="scss" scoped>

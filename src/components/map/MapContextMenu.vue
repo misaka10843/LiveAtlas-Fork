@@ -40,8 +40,8 @@
 	</nav>
 </template>
 
-<script lang="ts">
-import {computed, defineComponent, onMounted, onUnmounted, watch, CSSProperties, ref, nextTick} from "vue";
+<script setup lang="ts">
+import {computed, onMounted, onUnmounted, watch, CSSProperties, ref, nextTick} from "vue";
 import {LeafletMouseEvent} from "leaflet";
 import {useStore} from "@/store";
 import LiveAtlasLeafletMap from "@/leaflet/LiveAtlasLeafletMap";
@@ -49,191 +49,147 @@ import WorldListItem from "@/components/list/WorldListItem.vue";
 import {clipboardError, clipboardSuccess, getUrlForLocation} from "@/util";
 import {handleKeyboardEvent} from "@/util/events";
 
-export default defineComponent({
-	name: "MapContextMenu",
-	components: {WorldListItem},
-	props: {
-		leaflet: {
-			type: Object as () => LiveAtlasLeafletMap,
-			required: true,
-		}
-	},
+const props = defineProps<{
+	leaflet: LiveAtlasLeafletMap;
+}>();
 
-	setup(props) {
-		const store = useStore(),
-			event = ref<LeafletMouseEvent | null>(null),
-			lastMouseMoveEvent = ref<LeafletMouseEvent | null>(null),
+const store = useStore();
+const event = ref<LeafletMouseEvent | null>(null);
+const lastMouseMoveEvent = ref<LeafletMouseEvent | null>(null);
 
-			messageCopyLink = computed(() => store.state.messages.contextMenuCopyLink),
-			messageCenterHere = computed(() => store.state.messages.contextMenuCenterHere),
+const messageCopyLink = computed(() => store.state.messages.contextMenuCopyLink);
+const messageCenterHere = computed(() => store.state.messages.contextMenuCenterHere);
 
-			menuElement = ref<HTMLInputElement | null>(null),
-			menuVisible = computed(() => !!event.value),
+const menuElement = ref<HTMLElement | null>(null);
+const menuVisible = computed(() => !!event.value);
 
-			currentMap = computed(() => store.state.currentMap),
-			currentZoom = computed(() => store.state.currentZoom),
-			mapCount = computed(() => {
-				if(!currentMap.value) {
-					return 0;
-				}
+const currentMap = computed(() => store.state.currentMap);
+const currentZoom = computed(() => store.state.currentZoom);
+const mapCount = computed(() => {
+	if (!currentMap.value) return 0;
+	return currentMap.value.appendedWorld ?
+		currentMap.value.appendedWorld.maps.size : currentMap.value.world.maps.size;
+});
 
-				//Use appendedWorld if present for map list
-				return currentMap.value?.appendedWorld ?
-					currentMap.value?.appendedWorld.maps.size : currentMap.value.world.maps.size;
-			}),
+const location = computed(() => {
+	if (!event.value || !currentMap.value) return {x: 0, y: 0, z: 0};
+	return currentMap.value.latLngToLocation(event.value.latlng, 64);
+});
 
-			location = computed(() => {
-				if (!event.value || !currentMap.value) {
-					return {x: 0, y: 0, z: 0}
-				}
+const locationLabel = computed(() => `X: ${Math.round(location.value.x)}, Z: ${Math.round(location.value.z)}`);
+const locationCopy = computed(() => `${Math.round(location.value.x)}, ${Math.round(location.value.z)}`);
 
-				return currentMap.value.latLngToLocation(event.value.latlng, 64);
-			}),
+const url = computed(() => {
+	if (!currentMap.value) return '';
+	const currentUrl = new URL(window.location.href);
+	currentUrl.hash = getUrlForLocation(currentMap.value, location.value, currentZoom.value);
+	return currentUrl.toString();
+});
 
-			//Label for location button
-			locationLabel = computed(() => {
-				return `X: ${Math.round(location.value.x)}, Z: ${Math.round(location.value.z)}`;
-			}),
-
-			//Location text to copy
-			locationCopy = computed(() => {
-				return `${Math.round(location.value.x)}, ${Math.round(location.value.z)}`;
-			}),
-
-			//Url to copy
-			url = computed(() => {
-				if (!currentMap.value) {
-					return '';
-				}
-
-				const url = new URL(window.location.href);
-				url.hash = getUrlForLocation(currentMap.value, location.value, currentZoom.value);
-
-				return url;
-			}),
-
-			style = computed(() => {
-				if (!event.value) {
-					return {
-						'visibility': 'hidden',
-						'left': '-1000px',
-					} as CSSProperties;
-				}
-
-				//Don't position offscreen
-				const x = Math.min(
-					window.innerWidth - menuElement.value!.offsetWidth - 10,
-					event.value.originalEvent.clientX
-					),
-					y = Math.min(
-						window.innerHeight - menuElement.value!.offsetHeight - 10,
-						event.value.originalEvent.clientY
-					);
-
-				return {
-					'transform': `translate(${x}px, ${y}px)`
-				}
-			});
-
-		const handleEsc = (e: KeyboardEvent) => {
-			if (e.key === "Escape" && menuVisible.value) {
-				closeContextMenu();
-			}
-		};
-
-		const handleKeydown = (e: KeyboardEvent) => {
-			handleKeyboardEvent(e, Array.from(menuElement.value!.querySelectorAll('button, input')));
-		}
-
-		const focusFirstItem = () => {
-			if(menuElement.value) {
-				const firstItem = menuElement.value.querySelector('button');
-
-				if(firstItem) {
-					firstItem.focus();
-				}
-			}
-		};
-
-		const closeContextMenu = () => event.value = null;
-
-		const pan = () => {
-			if (event.value) {
-				props.leaflet.panTo(event.value.latlng);
-				props.leaflet.getContainer().focus();
-			}
-		}
-
-		watch(event, value => {
-			if(value) {
-				props.leaflet.closePopup();
-				nextTick(() => menuElement.value && focusFirstItem());
-			}
-		});
-
-		onMounted(() => {
-			window.addEventListener('click', closeContextMenu);
-			window.addEventListener('keyup', handleEsc);
-		});
-
-		onUnmounted(() => {
-			window.removeEventListener('click', closeContextMenu);
-			window.removeEventListener('keyup', handleEsc);
-		});
-
-		props.leaflet.on('movestart', closeContextMenu);
-		props.leaflet.on('zoomstart', closeContextMenu);
-
-		props.leaflet.on('contextmenu', (e: LeafletMouseEvent) => {
-			//Ignore right-clicks on controls
-			if(e.originalEvent.target && (e.originalEvent.target as HTMLElement).closest('.leaflet-control')) {
-				return;
-			}
-
-			e.originalEvent.stopImmediatePropagation();
-			e.originalEvent.preventDefault();
-			event.value = e;
-		});
-
-		//Sometimes contextmenu events don't fire from leaflet for some reason
-		//As a workaround listen on the window and then use the last mousemove event for positioning
-		props.leaflet.on('mousemove', (e: LeafletMouseEvent) => {
-			lastMouseMoveEvent.value = e;
-		});
-
-		window.addEventListener('contextmenu', e => {
-			if(e.target && e.target instanceof HTMLElement && e.target.classList.contains('leaflet-zoom-animated')) {
-				e.preventDefault();
-				e.stopImmediatePropagation();
-
-				if(lastMouseMoveEvent.value) {
-					event.value = lastMouseMoveEvent.value;
-				}
-			}
-		});
-
+const style = computed<CSSProperties>(() => {
+	if (!event.value || !menuElement.value) {
 		return {
-			messageCopyLink,
-			messageCenterHere,
+			'visibility': 'hidden',
+			'left': '-1000px',
+		};
+	}
 
-			copySuccess: clipboardSuccess(store),
-			copyError: clipboardError(store),
+	const x = Math.min(
+		window.innerWidth - menuElement.value.offsetWidth - 10,
+		event.value.originalEvent.clientX
+	);
+	const y = Math.min(
+		window.innerHeight - menuElement.value.offsetHeight - 10,
+		event.value.originalEvent.clientY
+	);
 
-			menuVisible,
-			menuElement,
-			url,
+	return {
+		'transform': `translate(${x}px, ${y}px)`
+	};
+});
 
-			locationLabel,
-			locationCopy,
-			currentMap,
-			mapCount,
-			style,
+const closeContextMenu = () => { event.value = null; };
 
-			pan,
-			handleKeydown,
+const handleEsc = (e: KeyboardEvent) => {
+	if (e.key === "Escape" && menuVisible.value) {
+		closeContextMenu();
+	}
+};
+
+const handleKeydown = (e: KeyboardEvent) => {
+	if (menuElement.value) {
+		handleKeyboardEvent(e, Array.from(menuElement.value.querySelectorAll('button, input')));
+	}
+};
+
+const focusFirstItem = () => {
+	if (menuElement.value) {
+		const firstItem = menuElement.value.querySelector('button');
+		if (firstItem) firstItem.focus();
+	}
+};
+
+const pan = () => {
+	if (event.value) {
+		props.leaflet.panTo(event.value.latlng);
+		props.leaflet.getContainer().focus();
+	}
+};
+
+const copySuccess = clipboardSuccess(store);
+const copyError = clipboardError(store);
+
+watch(event, value => {
+	if (value) {
+		props.leaflet.closePopup();
+		nextTick(() => menuElement.value && focusFirstItem());
+	}
+});
+
+const onLeafletContextMenu = (e: LeafletMouseEvent) => {
+	if (e.originalEvent.target && (e.originalEvent.target as HTMLElement).closest('.leaflet-control')) {
+		return;
+	}
+	e.originalEvent.stopImmediatePropagation();
+	e.originalEvent.preventDefault();
+	event.value = e;
+};
+
+const onLeafletMouseMove = (e: LeafletMouseEvent) => {
+	lastMouseMoveEvent.value = e;
+};
+
+const onWindowContextMenu = (e: MouseEvent) => {
+	if (e.target && e.target instanceof HTMLElement && e.target.classList.contains('leaflet-zoom-animated')) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		if (lastMouseMoveEvent.value) {
+			event.value = lastMouseMoveEvent.value;
 		}
-	},
-})
+	}
+};
+
+onMounted(() => {
+	window.addEventListener('click', closeContextMenu);
+	window.addEventListener('keyup', handleEsc);
+	window.addEventListener('contextmenu', onWindowContextMenu);
+
+	props.leaflet.on('movestart', closeContextMenu);
+	props.leaflet.on('zoomstart', closeContextMenu);
+	props.leaflet.on('contextmenu', onLeafletContextMenu);
+	props.leaflet.on('mousemove', onLeafletMouseMove);
+});
+
+onUnmounted(() => {
+	window.removeEventListener('click', closeContextMenu);
+	window.removeEventListener('keyup', handleEsc);
+	window.removeEventListener('contextmenu', onWindowContextMenu);
+
+	props.leaflet.off('movestart', closeContextMenu);
+	props.leaflet.off('zoomstart', closeContextMenu);
+	props.leaflet.off('contextmenu', onLeafletContextMenu);
+	props.leaflet.off('mousemove', onLeafletMouseMove);
+});
 </script>
 
 <style lang="scss" scoped>
