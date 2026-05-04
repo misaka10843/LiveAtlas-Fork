@@ -32,11 +32,13 @@
 
 <script setup lang="ts">
 import {ref, computed, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useStore} from "@/store";
 import {ActionTypes} from "@/store/action-types";
 import ChatMessage from "@/components/chat/ChatMessage.vue";
 import ChatError from "@/errors/ChatError";
 
+const {t} = useI18n();
 const store = useStore();
 const componentSettings = computed(() => store.state.components.chatBox);
 const chatBoxVisible = computed(() => store.state.ui.visibleElements.has('chat'));
@@ -62,10 +64,10 @@ const chatMessages = computed(() => {
 	}
 });
 
-const messageSend = computed(() => store.state.messages.chatSend);
-const messagePlaceholder = computed(() => store.state.messages.chatPlaceholder);
-const messageNoMessages = computed(() => store.state.messages.chatNoMessages);
-const messageLogin = computed(() => store.state.messages.chatLogin);
+const messageSend = computed(() => t('chatSend'));
+const messagePlaceholder = computed(() => t('chatPlaceholder'));
+const messageNoMessages = computed(() => t('chatNoMessages'));
+const messageLogin = computed(() => t('chatLogin'));
 
 const sendMessage = async () => {
 	const message = enteredMessage.value.trim().substring(0, maxMessageLength.value);
@@ -82,7 +84,7 @@ const sendMessage = async () => {
 		if (e instanceof ChatError) {
 			sendingError.value = e.message;
 		} else {
-			sendingError.value = store.state.messages.chatErrorUnknown;
+			sendingError.value = t('chatErrorUnknown');
 		}
 	} finally {
 		sendingMessage.value = false;

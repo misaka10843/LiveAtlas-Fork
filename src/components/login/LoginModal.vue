@@ -26,6 +26,7 @@
 
 <script lang="ts">
 import {computed, defineComponent} from "vue";
+import {useI18n} from "vue-i18n";
 import {useStore} from "@/store";
 import LoginForm from "@/components/login/LoginForm.vue";
 import RegisterForm from "@/components/login/RegisterForm.vue";
@@ -40,8 +41,9 @@ export default defineComponent({
 		}
 	},
 	setup() {
-		const store = useStore(),
-			heading = computed(() => store.state.messages.loginTitle);
+		const {t} = useI18n(),
+			store = useStore(),
+			heading = computed(() => t('loginTitle'));
 
 		return {
 			heading

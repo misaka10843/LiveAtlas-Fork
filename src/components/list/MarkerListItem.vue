@@ -26,6 +26,7 @@
 
 <script lang="ts">
 import {defineComponent, computed} from 'vue';
+import {useI18n} from 'vue-i18n';
 import {useStore} from "@/store";
 import {LiveAtlasMarker, LiveAtlasPathMarker, LiveAtlasPointMarker} from "@/index";
 import {MutationTypes} from "@/store/mutation-types";
@@ -51,8 +52,9 @@ export default defineComponent({
 	},
 
 	setup(props) {
-		const store = useStore(),
-			messageUnnamed = computed(() => store.state.messages.markersUnnamed),
+		const {t} = useI18n(),
+			store = useStore(),
+			messageUnnamed = computed(() => t('markersUnnamed')),
 			location = computed(() => ({
 				x: Math.round(props.marker.location.x),
 				z: Math.round(props.marker.location.z),

@@ -24,8 +24,8 @@
 @use "leaflet/popups";
 
 // Global Leaflet Control Fixes
-.leaflet-control-layers, 
-.leaflet-bar, 
+.leaflet-control-layers,
+.leaflet-bar,
 .leaflet-control-zoom {
 	background-color: var(--background-base) !important;
 	border: 0.1rem solid var(--border-color) !important;
@@ -65,13 +65,19 @@
 	--ui-button-size: 5rem;
 	--ui-element-spacing: 1rem;
 
-	@media (max-width: 400px), (max-height: 480px) {
+	@media (max-width: 400px),
+	(max-height: 480px) {
 		--ui-button-size: 4.4rem;
 		--ui-element-spacing: 0.7rem;
 	}
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
 	font-weight: 400;
 	margin-top: 0;
 	color: var(--text-emphasis);
@@ -91,7 +97,8 @@ a {
 	color: var(--text-base);
 }
 
-button, [type=button] {
+button,
+[type=button] {
 	@extend %button;
 }
 
@@ -166,16 +173,16 @@ input {
 		z-index: 2;
 
 		&:checked {
-			& ~ span {
+			&~span {
 				color: var(--text-base);
 			}
 
-			& + svg {
+			&+svg {
 				opacity: 1;
 			}
 		}
 
-		&:focus ~ span:after {
+		&:focus~span:after {
 			content: '';
 			outline: var(--outline-focus) solid 0.3rem;
 			position: absolute;
@@ -187,7 +194,7 @@ input {
 		}
 
 		@include focus-reset {
-			& ~ span:after {
+			&~span:after {
 				content: none;
 			}
 		}
@@ -222,17 +229,17 @@ input {
 		padding: 0;
 	}
 
-	> li {
+	>li {
 		display: flex;
 		position: relative;
 
-		> button {
+		>button {
 			background-color: transparent;
 			flex-grow: 1;
 		}
 	}
 
-	> input[type=radio] {
+	>input[type=radio] {
 		clip: rect(1px, 1px, 1px, 1px);
 		height: 1px;
 		width: 1px;
@@ -240,41 +247,43 @@ input {
 		padding: 0;
 		border: none;
 
-		& + label {
+		&+label {
 			@include button;
 			background-color: transparent;
 			margin-bottom: 0.1rem;
 		}
 
-		& + label:hover {
+		&+label:hover {
 			@include button-hovered;
 			position: relative;
 		}
 
-		&:checked + label {
+		&:checked+label {
 			@include button-pressed;
 			position: relative;
 		}
 
-		&:focus + label {
+		&:focus+label {
 			@include button-focused;
 		}
 
-		&:focus:not(:focus-visible) + label {
+		&:focus:not(:focus-visible)+label {
 			z-index: auto;
 			outline: none !important;
 		}
 
-		&:active + label {
+		&:active+label {
 			@include button-active;
 		}
 
-		&:disabled + label {
+		&:disabled+label {
 			@include button-disabled;
 		}
 	}
 
-	& > li > button, & > input[type=radio] + label, & > button {
+	&>li>button,
+	&>input[type=radio]+label,
+	&>button {
 		text-overflow: ellipsis;
 		overflow: hidden;
 		white-space: nowrap;
@@ -282,7 +291,7 @@ input {
 		border-radius: 0.5rem;
 	}
 
-	& > button {
+	&>button {
 		width: 100%;
 		text-align: center;
 	}
@@ -290,16 +299,16 @@ input {
 
 //noinspection CssOverwrittenProperties
 img {
-    image-rendering: crisp-edges; //Firefox
-    image-rendering: pixelated;
+	image-rendering: crisp-edges; //Firefox
+	image-rendering: pixelated;
 }
 
 .clock {
 	@extend %panel;
 	position: relative;
-    width: 15rem;
-    height: 6rem;
-    z-index: 50;
+	width: 15rem;
+	height: 6rem;
+	z-index: 50;
 	font-family: monospace;
 	display: flex;
 	flex-direction: column;
@@ -325,7 +334,8 @@ img {
 			color: var(--text-day);
 		}
 
-		&.night, &.day {
+		&.night,
+		&.day {
 			transition: color 8s 8s linear;
 		}
 	}
@@ -360,9 +370,10 @@ img {
 		}
 	}
 
-	@media (max-width: 480px), (max-height: 480px) {
+	@media (max-width: 480px),
+	(max-height: 480px) {
 		transform: scale(calc((1/6)*5));
-    	transform-origin: top center
+		transform-origin: top center
 	}
 }
 

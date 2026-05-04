@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import {useI18n} from 'vue-i18n';
 import {useStore} from "@/store";
 import SidebarSection from "@/components/sidebar/SidebarSection.vue";
 import WorldList from "@/components/list/WorldList.vue";
@@ -37,8 +38,9 @@ defineProps({
 	}
 });
 
+const {t} = useI18n();
 const store = useStore();
-const heading = computed(() => store.state.messages.worldsHeading);
-const skeleton = computed(() => store.state.messages.worldsSkeleton);
+const heading = computed(() => t('worldsHeading'));
+const skeleton = computed(() => t('worldsSkeleton'));
 const worlds = computed(() => store.state.worlds);
 </script>

@@ -42,6 +42,7 @@ import {MutationTypes} from "@/store/mutation-types";
 import {nonReactiveState, State} from "@/store/state";
 import {getServerMapProvider} from "@/util/config";
 import {getDefaultPlayerImage} from "@/util/images";
+import {i18n} from "@/i18n";
 
 export type CurrentMapPayload = {
 	worldName: string;
@@ -142,6 +143,12 @@ export const mutations: MutationTree<State> & Mutations = {
 	// Sets messages from the initial config fetch
 	[MutationTypes.SET_MESSAGES](state: State, messages: LiveAtlasServerMessageConfig|LiveAtlasGlobalMessageConfig) {
 		state.messages = Object.assign(state.messages, messages);
+
+		// Sync with i18n
+		const locale = i18n.global.locale as any;
+		const currentLocale = locale.value || locale;
+		const existingMessages = i18n.global.getLocaleMessage(currentLocale);
+		i18n.global.setLocaleMessage(currentLocale, Object.assign({}, existingMessages, messages));
 	},
 
 	[MutationTypes.SET_SERVERS](state: State, servers: Map<string, LiveAtlasServerDefinition>) {

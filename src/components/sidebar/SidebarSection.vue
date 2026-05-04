@@ -38,6 +38,7 @@
 
 <script setup lang="ts">
 import {computed} from "vue";
+import {useI18n} from "vue-i18n";
 import {LiveAtlasSidebarSection} from "@/index";
 import {useStore} from "@/store";
 import SvgIcon from "@/components/SvgIcon.vue";
@@ -49,8 +50,9 @@ const props = defineProps<{
 	collapsible?: boolean;
 }>();
 
+const {t} = useI18n();
 const store = useStore();
-const title = computed(() => store.state.messages.toggleTitle);
+const title = computed(() => t('toggleTitle'));
 const collapsed = computed(() => store.state.ui.sidebar[props.name].collapsed);
 
 const toggle = () => {
@@ -60,7 +62,7 @@ const toggle = () => {
 </script>
 
 <style lang="scss">
-	@use '../../scss/placeholders' as *;
+	@import '../../scss/placeholders';
 
 	.sidebar__section {
 		@extend %panel;

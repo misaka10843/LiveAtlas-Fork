@@ -36,71 +36,7 @@
             // If a message you want to translate isn't here, it is likely controlled by dynmap itself
             // see https://github.com/webbukkit/dynmap/wiki/Configuration.txt
             messages: {
-                chatNoMessages: 'No chat messages yet...',
-                chatTitle: 'Chat',
-                chatLogin: 'Please login to send chat messages',
-                chatSend: 'Send',
-                chatPlaceholder: 'Type your chat message here...',
-                chatErrorUnknown: 'Unexpected error while sending chat message',
-                chatErrorDisabled: 'Chat is not enabled',
-                serversHeading: 'Servers',
-                markersHeading: 'Markers',
-                markersSearchPlaceholder: 'Search markers...',
-                markersSkeleton: 'No markers exist for the current world',
-                markersSetSkeleton: 'This marker set is empty',
-                markersSearchSkeleton: 'No matching markers found',
-                markersUnnamed: '(Unnamed marker)',
-                worldsSkeleton: 'No maps have been configured',
-                playersSkeleton: 'No players are currently online',
-                playersTitle: 'Click to center on player\nDouble-click to follow player',
-                playersTitleHidden: 'This player is currently hidden from the map\nDouble-click to follow player when they become visible',
-                playersTitleOtherWorld: 'This player is in another world.\nClick to center on player\nDouble-click to follow player',
-                playersSearchPlaceholder: 'Search players...',
-                playersSearchSkeleton: 'No matching players found',
-                followingHeading: 'Following',
-                followingUnfollow: 'Unfollow',
-                followingTitleUnfollow: 'Stop following this player',
-                followingHidden: 'Currently hidden',
-                linkTitle: 'Copy link to current location',
-                loadingTitle: 'Loading...',
-                locationRegion: 'Region',
-                locationChunk: 'Chunk',
-                contextMenuCopyLink: 'Copy link to here',
-                contextMenuCenterHere: 'Center here',
-                toggleTitle: 'Click to toggle this section',
-                mapTitle: 'Map - Use the arrow keys to pan the map',
-                layersTitle: 'Layers',
-                copyToClipboardSuccess: 'Copied to clipboard',
-                copyToClipboardError: 'Unable to copy to clipboard',
-
-                loginTitle: 'Login/Register',
-                loginHeading: 'Existing User',
-                loginUsernameLabel: 'Username',
-                loginPasswordLabel: 'Password',
-                loginSubmit: 'Login',
-                loginErrorUnknown: 'Unexpected error while logging in',
-                loginErrorDisabled: 'Logging in is disabled on this server',
-                loginErrorIncorrect: 'Incorrect username or password',
-                loginSuccess: 'Logged in successfully',
-
-                registerHeading: 'New User',
-                registerDescription: `Enter your username and password, along with your registration code.
-
-                        You can get a registration code by running /dynmap webregister in-game.`,
-                registerConfirmPasswordLabel: 'Confirm Password',
-                registerCodeLabel: 'Registration Code',
-                registerSubmit: 'Register',
-                registerErrorUnknown: 'Unexpected error during registration',
-                registerErrorDisabled: 'Registration is disabled on this server',
-                registerErrorVerifyFailed: 'The entered passwords do not match',
-                registerErrorIncorrect: 'Registration failed, please check the entered details are correct',
-
-                logoutTitle: 'Logout',
-                logoutErrorUnknown: 'Unexpected error while logging out',
-                logoutSuccess: 'Logged out successfully',
-
-                closeTitle: 'Close',
-                showMore: 'Show more'
+                // Default messages (will be supplemented by vue-i18n and server-side config)
             },
 
             ui: {
@@ -374,8 +310,12 @@
     <script>
         window.addEventListener('load', () => {
             if (!window.liveAtlasLoaded) {
+                const lang = navigator.language.startsWith('zh') ? 'zh' : 'en';
+                const splashError = lang === 'zh' 
+                    ? '必要的 LiveAtlas 文件缺失或加载失败。\n请尝试重新安装或检查网络。'
+                    : 'Required LiveAtlas files are missing or failed to load.\nPlease reinstall LiveAtlas.';
                 document.getElementById('splash__error').setAttribute('aria-hidden', 'false');
-                document.getElementById('splash__error-message').innerText = 'Required LiveAtlas files are missing or failed to load.\nPlease reinstall LiveAtlas.';
+                document.getElementById('splash__error-message').innerText = splashError;
                 document.getElementById('splash__spinner').style.visibility = 'hidden';
             }
         });

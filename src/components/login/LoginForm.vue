@@ -40,6 +40,7 @@
 
 <script lang="ts">
 import {defineComponent, onMounted, computed, nextTick, ref, watchEffect} from "vue";
+import {useI18n} from "vue-i18n";
 import {notify} from "@kyvg/vue3-notification";
 import {useStore} from "@/store";
 import {ActionTypes} from "@/store/action-types";
@@ -47,18 +48,19 @@ import {MutationTypes} from "@/store/mutation-types";
 
 export default defineComponent({
 	setup() {
-		const store = useStore(),
+		const {t} = useI18n(),
+			store = useStore(),
 			form = ref<HTMLFormElement | null>(null),
 			usernameField = ref<HTMLFormElement | null>(null),
 
 			loginModalVisible = computed(() => store.state.ui.visibleModal === 'login'),
 
-			heading = computed(() => store.state.messages.loginHeading),
-			loginHeading = computed(() => store.state.messages.loginHeading),
-			usernameLabel = computed(() => store.state.messages.loginUsernameLabel),
-			passwordLabel = computed(() => store.state.messages.loginPasswordLabel),
-			loginSubmit = computed(() => store.state.messages.loginSubmit),
-			loginSuccess = computed(() => store.state.messages.loginSuccess),
+			heading = computed(() => t('loginHeading')),
+			loginHeading = computed(() => t('loginHeading')),
+			usernameLabel = computed(() => t('loginUsernameLabel')),
+			passwordLabel = computed(() => t('loginPasswordLabel')),
+			loginSubmit = computed(() => t('loginSubmit')),
+			loginSuccess = computed(() => t('loginSuccess')),
 
 			loginUsername = ref(''),
 			loginPassword = ref(''),

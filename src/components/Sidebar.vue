@@ -52,6 +52,7 @@
 
 <script setup lang="ts">
 import {computed, nextTick, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {LiveAtlasSidebarSection} from "@/index";
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
@@ -68,6 +69,7 @@ import "@/assets/icons/maps.svg";
 import "@/assets/icons/servers.svg";
 import "@/assets/icons/marker_point.svg";
 
+const {t} = useI18n();
 const store = useStore();
 const sidebarElement = ref<HTMLElement | null>(null);
 
@@ -80,9 +82,9 @@ const mapCount = computed(() => store.state.maps.size);
 const serverCount = computed(() => store.state.servers.size);
 const following = computed(() => store.state.followTarget);
 
-const messageWorlds = computed(() => store.state.messages.worldsHeading);
-const messageServers = computed(() => store.state.messages.serversHeading);
-const messageMarkers = computed(() => store.state.messages.markersHeading);
+const messageWorlds = computed(() => t('worldsHeading'));
+const messageServers = computed(() => t('serversHeading'));
+const messageMarkers = computed(() => t('markersHeading'));
 const messagePlayers = computed(() => store.getters.playersHeading);
 
 const markerUIEnabled = computed(() => store.getters.markerUIEnabled);

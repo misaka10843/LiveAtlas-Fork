@@ -83,19 +83,29 @@ export const getPlayerImage = (player: LiveAtlasPlayer | string, size: LiveAtlas
 		};
 
 		faceImage.onerror = function (e) {
-			console.warn(`Failed to retrieve face of ${account} with size ${size}!`);
-			playerImagesLoading.delete(cacheKey);
-			tickPlayerImageQueue();
-			reject(e);
+			const fallbackUrl = (faceImage as any).fallbackUrl;
+
+			if (fallbackUrl && faceImage.src !== fallbackUrl) {
+				console.log(`Fallback for ${account} to ${fallbackUrl}`);
+				faceImage.src = fallbackUrl;
+			} else {
+				console.warn(`Failed to retrieve face of ${account} with size ${size}!`);
+				playerImagesLoading.delete(cacheKey);
+				tickPlayerImageQueue();
+				reject(e);
+			}
 		};
 
-		playerImageQueue.push({
+		const entry: PlayerImageQueueEntry = {
 			name: account,
 			uuid,
 			size,
 			cacheKey,
 			image: faceImage,
-		});
+		};
+
+		entry.fallbackUrl = (faceImage as any).fallbackUrl = useStore().state.components.players.fallbackUrl?.(entry);
+		playerImageQueue.push(entry);
 	}).finally(() => playerImageUnresolvedCache.delete(cacheKey)) as Promise<HTMLImageElement>;
 
 	playerImageUnresolvedCache.set(cacheKey, promise);

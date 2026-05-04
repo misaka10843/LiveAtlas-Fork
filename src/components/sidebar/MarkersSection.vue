@@ -25,12 +25,14 @@
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import {useI18n} from 'vue-i18n';
 import {useStore} from "@/store";
 import SidebarSection from "@/components/sidebar/SidebarSection.vue";
 import MarkerSetList from "@/components/list/MarkerSetList.vue";
 
+const {t} = useI18n();
 const store = useStore();
-const heading = computed(() => store.state.messages.markersHeading);
+const heading = computed(() => t('markersHeading'));
 const markerSets = computed(() => store.state.markerSets);
 </script>
 

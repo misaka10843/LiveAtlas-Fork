@@ -20,7 +20,7 @@
 			<input :id="`marker-set-${id}`" type="radio" name="marker-set" v-model="currentSet" v-bind:value="markerSet">
 			<label :for="`marker-set-${id}`">
 				<span>{{ markerSet.label || id }}</span>
-				<span>{{ markerCounts.get(markerSet) }} Marker(s)</span>
+				<span>{{ t('markersCount', { count: markerCounts.get(markerSet) || 0 }) }}</span>
 			</label>
 		</template>
 	</RadioList>
@@ -38,6 +38,7 @@
 
 <script setup lang="ts">
 import {ComponentPublicInstance, nextTick, onMounted, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
 import {LiveAtlasMarkerSet} from "@/index";
 import {nonReactiveState} from "@/store/state";
 import RadioList from "@/components/util/RadioList.vue";
@@ -49,6 +50,7 @@ const props = defineProps<{
 	ariaLabelledby?: string;
 }>();
 
+const {t} = useI18n();
 const markerCounts = ref<Map<LiveAtlasMarkerSet, number>>(new Map());
 const currentSet = ref<LiveAtlasMarkerSet | undefined>(undefined);
 const list = ref<ComponentPublicInstance | null>(null);

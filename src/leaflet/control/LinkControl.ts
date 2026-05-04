@@ -21,6 +21,7 @@ import {Control, ControlOptions, DomUtil} from 'leaflet';
 import { toClipboard } from '@soerenmartius/vue3-clipboard';
 import {useStore} from "@/store";
 import {clipboardError, clipboardSuccess} from "@/util";
+import {i18n} from "@/i18n";
 import '@/assets/icons/link.svg';
 
 /**
@@ -41,7 +42,7 @@ export class LinkControl extends Control {
 			copyError = clipboardError(store);
 
 		linkButton.type = 'button';
-		linkButton.title = store.state.messages.linkTitle;
+		linkButton.title = (i18n.global as any).t('linkTitle');
 		linkButton.innerHTML = `
 		<svg class="svg-icon" aria-hidden="true">
 		  <use xlink:href="#icon--link" />

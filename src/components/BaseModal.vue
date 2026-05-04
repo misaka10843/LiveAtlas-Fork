@@ -32,6 +32,7 @@
 
 <script lang="ts">
 import {defineComponent, onMounted, onUnmounted, computed, ref} from "vue";
+import {useI18n} from "vue-i18n";
 import {LiveAtlasUIModal} from "@/index";
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
@@ -54,9 +55,10 @@ export default defineComponent({
 		}
 	},
 	setup(props) {
-		const store = useStore(),
+		const {t} = useI18n(),
+			store = useStore(),
 			modal = ref<HTMLElement | null>(null),
-			messageClose = computed(() => store.state.messages.closeTitle),
+			messageClose = computed(() => t('closeTitle')),
 			visible = computed(() => store.state.ui.visibleModal === props.id);
 
 		const onKeydown = (e: KeyboardEvent) => {

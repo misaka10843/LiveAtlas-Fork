@@ -141,10 +141,14 @@ export default class SquaremapMapProvider extends MapProvider {
 				this.worldPlayerUpdateIntervals.set(world.name, updateInterval);
 
 				if (worldResponse.player_tracker?.nameplates?.heads_url) {
+					const headsUrl = worldResponse.player_tracker.nameplates.heads_url;
 					worldConfig.components.players!.imageUrl = entry => {
+						return `${this.config}${headsUrl}`.replace('{uuid}', entry.uuid || '').replace('{name}', entry.name);
+					};
+					worldConfig.components.players!.fallbackUrl = entry => {
 						const identifier = entry.uuid && entry.uuid.length >= 32 ? entry.uuid : entry.name;
 						return `https://minotar.net/avatar/${identifier}/32`;
-					}
+					};
 				}
 
 				worldConfig.components.players!.markers = {
@@ -513,6 +517,15 @@ export default class SquaremapMapProvider extends MapProvider {
 		this.store.commit(MutationTypes.SET_MARKER_SETS, this.markerSets);
 		this.store.commit(MutationTypes.SET_MARKERS, this.markers);
 		this.store.commit(MutationTypes.SET_COMPONENTS, worldConfig!.components);
+
+		// Synchronize current map when switching world
+		if (world.maps.size > 0) {
+			const firstMap = world.maps.values().next().value;
+			this.store.commit(MutationTypes.SET_CURRENT_MAP, {
+				worldName: world.name,
+				mapName: firstMap.name
+			});
+		}
 
 		this.markerSets.clear();
 		this.markers.clear();

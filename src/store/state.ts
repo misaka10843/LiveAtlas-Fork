@@ -161,6 +161,7 @@ export const state: State = {
 
 			// (world-settings.x.player-tracker.heads-url in squaremap)
 			imageUrl: getDefaultPlayerImage,
+			fallbackUrl: undefined,
 		},
 
 		// Settings for coordinates control

@@ -23,6 +23,7 @@ import {Control, DomEvent, DomUtil, Layer, LeafletEvent, Map as LeafletMap, Util
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
 import {handleKeyboardEvent} from "@/util/events";
+import {i18n} from "@/i18n";
 import LayersObject = Control.LayersObject;
 import LayersOptions = Control.LayersOptions;
 import '@/assets/icons/layers.svg';
@@ -125,7 +126,7 @@ export class LiveAtlasLayerControl extends Control.Layers {
 
 		section.style.display = 'none';
 
-		button.title = store.state.messages.layersTitle;
+		button.title = (i18n.global as any).t('layersTitle');
 		button.setAttribute('aria-expanded', 'false');
 		button.innerHTML = `
 			<svg class="svg-icon" aria-hidden="true">
@@ -143,8 +144,6 @@ export class LiveAtlasLayerControl extends Control.Layers {
 
 			this.visible = store.state.ui.visibleElements.has('layers');
 		});
-
-		watch(store.state.messages, (newValue) => (button.title = newValue.layersTitle));//
 
 		this.visible = store.state.ui.visibleElements.has('layers');
 

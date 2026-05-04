@@ -136,6 +136,11 @@ export default class LiveAtlasMapDefinition implements LiveAtlasTileLayerOptions
 				return this.icon.replace('liveatlas_', '');
 			}
 
+			// If icon is a URL or path (contains / or .), return as is
+			if (this.icon.includes('/') || this.icon.includes('.')) {
+				return this.icon;
+			}
+
 			return this.icon;
 		}
 

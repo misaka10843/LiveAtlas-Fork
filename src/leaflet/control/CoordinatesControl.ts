@@ -20,6 +20,7 @@
 import {ControlOptions, LeafletMouseEvent, Control, Map, DomUtil, Util} from 'leaflet';
 import {Coordinate} from "@/index";
 import {useStore} from "@/store";
+import {i18n} from "@/i18n";
 
 const store = useStore();
 
@@ -63,13 +64,13 @@ export class CoordinatesControl extends Control {
 
 		if (this.options.showRegion) {
 			this._regionContainer.textContent = '--------------';
-			this._regionContainer.dataset.label = store.state.messages.locationRegion;
+			this._regionContainer.dataset.label = (i18n.global as any).t('locationRegion');
 			container.appendChild(this._regionContainer);
 		}
 
 		if (this.options.showChunk) {
 			this._chunkContainer.textContent = '----, ----';
-			this._chunkContainer.dataset.label = store.state.messages.locationChunk;
+			this._chunkContainer.dataset.label = (i18n.global as any).t('locationChunk');
 			container.appendChild(this._chunkContainer);
 		}
 

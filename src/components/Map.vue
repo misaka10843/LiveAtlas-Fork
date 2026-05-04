@@ -17,9 +17,9 @@
 <template>
 	<div ref="mapContainer" class="map" :style="{backgroundColor: mapBackground }" v-bind="$attrs" :aria-label="mapTitle">
 		<template v-if="leaflet">
-			<TileLayer v-for="[name, map] in maps" :key="name" :options="map" :leaflet="leaflet"></TileLayer>
+			<TileLayer v-for="[name, map] in maps" :key="`${map.world.name}_${name}`" :options="map" :leaflet="leaflet"></TileLayer>
 
-			<TileLayerOverlay v-for="[name, overlay] in overlays" :key="name" :options="overlay" :leaflet="leaflet"></TileLayerOverlay>
+			<TileLayerOverlay v-for="[name, overlay] in overlays" :key="`${currentMap!.world.name}_${currentMap!.name}_${name}`" :options="overlay" :leaflet="leaflet"></TileLayerOverlay>
 			<PlayersLayer v-if="playerMarkersEnabled" :leaflet="leaflet"></PlayersLayer>
 			<MarkerSetLayer v-for="[name, markerSet] in markerSets" :key="name" :markerSet="markerSet" :leaflet="leaflet"></MarkerSetLayer>
 
@@ -38,6 +38,7 @@
 
 <script setup lang="ts">
 import {computed, ref, shallowRef, onMounted, onUnmounted, watch, nextTick} from "vue";
+import {useI18n} from "vue-i18n";
 import {CRS, LatLng, LatLngBounds, PanOptions, ZoomPanOptions} from 'leaflet';
 import {LiveAtlasLocation, LiveAtlasPlayer, LiveAtlasMapViewTarget} from "@/index";
 import {useStore} from '@/store';
@@ -57,6 +58,7 @@ import MapContextMenu from "@/components/map/MapContextMenu.vue";
 import LoginControl from "@/components/map/control/LoginControl.vue";
 import TileLayerOverlay from "@/components/map/layer/TileLayerOverlay.vue";
 
+const {t} = useI18n();
 const store = useStore();
 const mapContainer = ref<HTMLElement | null>(null);
 const leaflet = shallowRef<LiveAtlasLeafletMap | undefined>(undefined);
@@ -80,7 +82,7 @@ const mapBackground = computed(() => store.getters.mapBackground);
 const followTarget = computed(() => store.state.followTarget);
 const viewTarget = computed(() => store.state.viewTarget);
 const parsedUrl = computed(() => store.state.parsedUrl);
-const mapTitle = computed(() => store.state.messages.mapTitle);
+const mapTitle = computed(() => t('mapTitle'));
 
 const maps = computed(() => store.state.currentWorld?.maps || new Map());
 const overlays = computed(() => store.state.currentMap?.overlays || new Map());
@@ -316,7 +318,7 @@ onUnmounted(() => {
 		box-sizing: border-box;
 		position: relative;
 
-		&:focus:before {
+/* &:focus:before {
 			content: '';
 			position: absolute;
 			top: 0;
@@ -327,7 +329,7 @@ onUnmounted(() => {
 			display: block;
 			z-index: 2000;
 			pointer-events: none;
-		}
+		} */
 
 		@include focus-reset {
 			&:before {

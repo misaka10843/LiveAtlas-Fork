@@ -16,25 +16,28 @@
 
 <template>
     <template v-if="singleMapWorlds">
-      <input :id="`${name}-${maps[0].world.name}-${maps[0].name}`" type="radio" :name="name"
+      <input :id="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}`" type="radio" :name="name"
                  v-bind:value="[maps[0].world.name, maps[0].name]" v-model="currentMap"
-                 :aria-labelledby="`${name}-${maps[0].world.name}-${maps[0].name}-label`">
-      <label :id="`${name}-${maps[0].world.name}-${maps[0].name}-label`"
-             :for="`${name}-${maps[0].world.name}-${maps[0].name}`">
-        {{ maps[0].world.displayName }}
+                 :aria-labelledby="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}-label`">
+      <label :id="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}-label`" class="map"
+             :for="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}`"
+             :title="`${worldDisplayName} - ${getMapDisplayName(maps[0])}`">
+        <img v-if="maps[0].hasCustomIcon()" :src="maps[0].getIcon()" alt="" />
+        <SvgIcon v-else-if="maps[0].getIcon()" :name="maps[0].getIcon()"></SvgIcon>
+        <span v-else>{{ worldDisplayName }}</span>
       </label>
     </template>
     <template v-else>
       <div v-if="maps.length" class="world">
-        <span class="world__name" aria-hidden="true">{{ world.displayName }}</span>
+        <span class="world__name" aria-hidden="true">{{ worldDisplayName }}</span>
         <div class="world__maps menu">
           <template v-for="map in maps" :key="`${map.world.name}_${map.name}`">
-            <input :id="`${name}-${map.world.name}-${map.name}`" type="radio" :name="name"
+            <input :id="`${name}-${map.world.name.replace(/:/g, '_')}-${map.name}`" type="radio" :name="name"
                    v-bind:value="[map.world.name,map.name]" v-model="currentMap"
-                   :aria-labelledby="`${name}-${map.world.name}-${map.name}-label`">
-            <label :id="`${name}-${map.world.name}-${map.name}-label`" class="map"
-                   :for="`${name}-${map.world.name}-${map.name}`"
-                   :title="`${map.world.displayName} - ${map.displayName}`">
+                   :aria-labelledby="`${name}-${map.world.name.replace(/:/g, '_')}-${map.name}-label`">
+            <label :id="`${name}-${map.world.name.replace(/:/g, '_')}-${map.name}-label`" class="map"
+                   :for="`${name}-${map.world.name.replace(/:/g, '_')}-${map.name}`"
+                   :title="`${worldDisplayName} - ${getMapDisplayName(map)}`">
               <img v-if="map.hasCustomIcon()" :src="map.getIcon()" alt="" />
               <SvgIcon v-else :name="map.getIcon()"></SvgIcon>
             </label>
@@ -46,6 +49,7 @@
 
 <script lang="ts">
 import {computed, defineComponent} from 'vue';
+import {useI18n} from 'vue-i18n';
 import {LiveAtlasWorldDefinition} from "@/index";
 import LiveAtlasMapDefinition from "@/model/LiveAtlasMapDefinition";
 import {useStore} from "@/store";
@@ -78,8 +82,18 @@ export default defineComponent({
 	},
 
 	setup(props) {
-		const store = useStore(),
-      singleMapWorlds = computed(() => store.state.configuration.singleMapWorlds),
+		const {t, te} = useI18n(),
+			store = useStore(),
+			singleMapWorlds = computed(() => store.state.configuration.singleMapWorlds),
+			worldDisplayName = computed(() => {
+				const key = `worlds.${props.world.name.replace(/:/g, '_')}`;
+				return te(key) ? t(key) : props.world.displayName;
+			}),
+
+      getMapDisplayName = (map: any) => {
+        const key = `maps.${map.name.replace(/:/g, '_')}`;
+        return te(key) ? t(key) : map.displayName;
+      },
 			maps = computed(() => {
 				const maps: LiveAtlasMapDefinition[] = [];
 
@@ -103,7 +117,9 @@ export default defineComponent({
 		return {
 			currentMap,
       singleMapWorlds,
-			maps
+			maps,
+      worldDisplayName,
+      getMapDisplayName
 		}
 	}
 });

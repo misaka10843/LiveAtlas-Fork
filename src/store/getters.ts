@@ -18,6 +18,7 @@
 import {GetterTree} from "vuex";
 import {State} from "@/store/state";
 import {getMinecraftTime, getUrlForLocation} from "@/util";
+import {i18n} from "@/i18n";
 
 export type Getters = {
 	playerMarkersEnabled(state: State): boolean;
@@ -88,8 +89,9 @@ export const getters: GetterTree<State, State> & Getters = {
 	},
 
 	playersHeading(state: State): string {
-		return state.messages.playersHeading
-					.replace('{cur}', state.players.size.toString())
-					.replace('{max}', state.maxPlayers.toString());
+		return (i18n.global as any).t('playersHeading', {
+			cur: state.players.size,
+			max: state.maxPlayers
+		});
 	}
 }

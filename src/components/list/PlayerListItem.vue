@@ -27,6 +27,7 @@
 
 <script lang="ts">
 import {defineComponent, computed} from 'vue';
+import {useI18n} from 'vue-i18n';
 import {LiveAtlasPlayer} from "@/index";
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
@@ -42,7 +43,8 @@ export default defineComponent({
 		}
 	},
 	setup(props) {
-		const store = useStore(),
+		const {t} = useI18n(),
+			store = useStore(),
 			imagesEnabled = computed(() => store.state.components.players.showImages),
 
 			otherWorld = computed(() => {
@@ -53,11 +55,11 @@ export default defineComponent({
 
 			title = computed(() => {
 				if(props.player.hidden) {
-					return store.state.messages.playersTitleHidden;
+					return t('playersTitleHidden');
 				} else if(otherWorld.value) {
-					return store.state.messages.playersTitleOtherWorld;
+					return t('playersTitleOtherWorld');
 				} else {
-					return store.state.messages.playersTitle;
+					return t('playersTitle');
 				}
 			}),
 

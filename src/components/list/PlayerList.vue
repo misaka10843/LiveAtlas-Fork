@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import {ref, computed, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {LiveAtlasPlayer} from "@/index";
 import {useStore} from "@/store";
 import PlayerListItem from "./PlayerListItem.vue";
@@ -46,10 +47,11 @@ const props = defineProps({
 	}
 });
 
+const {t} = useI18n();
 const store = useStore();
-const messageSkeletonPlayers = computed(() => store.state.messages.playersSkeleton);
-const messageSkeletonPlayersSearch = computed(() => store.state.messages.playersSearchSkeleton);
-const messagePlayersSearchPlaceholder = computed(() => store.state.messages.playersSearchPlaceholder);
+const messageSkeletonPlayers = computed(() => t('playersSkeleton'));
+const messageSkeletonPlayersSearch = computed(() => t('playersSearchSkeleton'));
+const messagePlayersSearchPlaceholder = computed(() => t('playersSearchPlaceholder'));
 
 const searchQuery = ref("");
 const searchInput = ref<HTMLInputElement | null>(null);

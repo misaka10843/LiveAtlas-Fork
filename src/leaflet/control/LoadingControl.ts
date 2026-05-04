@@ -31,6 +31,7 @@ import {
 	Map, TileLayer,
 } from 'leaflet';
 import {useStore} from "@/store";
+import {i18n} from "@/i18n";
 import '@/assets/icons/loading.svg';
 
 export interface LoadingControlOptions extends ControlOptions {
@@ -55,7 +56,7 @@ export class LoadingControl extends Control {
 	}
 
 	onAdd(map: Map) {
-		this._loadingIndicator.title = useStore().state.messages.loadingTitle;
+		this._loadingIndicator.title = (i18n.global as any).t('loadingTitle');
 		this._loadingIndicator.hidden = true;
 		this._loadingIndicator.innerHTML = `
 		<svg class="svg-icon">

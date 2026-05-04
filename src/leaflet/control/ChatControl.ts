@@ -18,6 +18,7 @@ import {Control, ControlOptions, DomEvent, DomUtil} from 'leaflet';
 import {watch} from "vue";
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
+import {i18n} from "@/i18n";
 
 import "@/assets/icons/chat.svg";
 
@@ -37,7 +38,7 @@ export class ChatControl extends Control {
 				'leaflet-control-bottom leaflet-control-button leaflet-control-chat') as HTMLButtonElement;
 
 		chatButton.type = 'button';
-		chatButton.title = store.state.messages.chatTitle;
+		chatButton.title = (i18n.global as any).t('chatTitle');
 		chatButton.innerHTML = `
 		<svg class="svg-icon">
 		  <use xlink:href="#icon--chat" />

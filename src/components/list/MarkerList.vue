@@ -28,6 +28,7 @@
 
 <script lang="ts">
 import {defineComponent, onMounted, reactive, ref, computed, onUnmounted, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
 import debounce from 'lodash.debounce';
 import {LiveAtlasMarkerSet, LiveAtlasMarker} from "@/index";
 import {useStore} from "@/store";
@@ -56,11 +57,12 @@ export default defineComponent({
 	setup(props) {
 		let focusFrame = 0;
 
-		const store = useStore(),
-			messageShowMore = computed(() => store.state.messages.showMore),
-			messageMarkersSearchPlaceholder = computed(() => store.state.messages.markersSearchPlaceholder),
-			messageSkeletonMarkersSearch = computed(() => store.state.messages.markersSearchSkeleton),
-			messageSkeletonMarkers = computed(() => store.state.messages.markersSetSkeleton),
+		const {t} = useI18n(),
+			store = useStore(),
+			messageShowMore = computed(() => t('showMore')),
+			messageMarkersSearchPlaceholder = computed(() => t('markersSearchPlaceholder')),
+			messageSkeletonMarkersSearch = computed(() => t('markersSearchSkeleton')),
+			messageSkeletonMarkers = computed(() => t('markersSetSkeleton')),
 			setContents = nonReactiveState.markers.get(props.markerSet.id)!,
 			searchQuery = ref(""),
 			markers = ref<Map<string, LiveAtlasMarker>>(new Map()),

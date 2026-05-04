@@ -35,6 +35,7 @@
 
 <script setup lang="ts">
 import {computed} from "vue";
+import {useI18n} from "vue-i18n";
 import {LiveAtlasPlayer} from "@/index";
 import {useStore} from "@/store";
 import {MutationTypes} from "@/store/mutation-types";
@@ -47,20 +48,25 @@ const props = defineProps<{
 	target: LiveAtlasPlayer;
 }>();
 
+const {t, te} = useI18n();
 const store = useStore();
 
 const imagesEnabled = computed(() => store.state.components.players.showImages);
-const heading = computed(() => store.state.messages.followingHeading);
-const messageUnfollow = computed(() => store.state.messages.followingUnfollow);
-const messageUnfollowTitle = computed(() => store.state.messages.followingTitleUnfollow);
-const messageHidden = computed(() => store.state.messages.followingHidden);
+const heading = computed(() => t('followingHeading'));
+const messageUnfollow = computed(() => t('followingUnfollow'));
+const messageUnfollowTitle = computed(() => t('followingTitleUnfollow'));
+const messageHidden = computed(() => t('followingHidden'));
 
 const status = computed(() => {
 	if (props.target.hidden) {
 		return messageHidden.value;
 	}
 	const world = store.state.worlds.get(props.target.location.world || '');
-	return world ? world.displayName : messageHidden.value;
+	if (world) {
+		const key = `worlds.${world.name.replace(/:/g, '_')}`;
+		return te(key) ? t(key) : world.displayName;
+	}
+	return messageHidden.value;
 });
 
 const location = computed(() => {

@@ -42,6 +42,7 @@
 
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, watch, CSSProperties, ref, nextTick} from "vue";
+import {useI18n} from "vue-i18n";
 import {LeafletMouseEvent} from "leaflet";
 import {useStore} from "@/store";
 import LiveAtlasLeafletMap from "@/leaflet/LiveAtlasLeafletMap";
@@ -53,22 +54,30 @@ const props = defineProps<{
 	leaflet: LiveAtlasLeafletMap;
 }>();
 
+const {t, te} = useI18n();
 const store = useStore();
 const event = ref<LeafletMouseEvent | null>(null);
 const lastMouseMoveEvent = ref<LeafletMouseEvent | null>(null);
 
-const messageCopyLink = computed(() => store.state.messages.contextMenuCopyLink);
-const messageCenterHere = computed(() => store.state.messages.contextMenuCenterHere);
+const messageCopyLink = computed(() => t('contextMenuCopyLink'));
+const messageCenterHere = computed(() => t('contextMenuCenterHere'));
 
 const menuElement = ref<HTMLElement | null>(null);
 const menuVisible = computed(() => !!event.value);
 
 const currentMap = computed(() => store.state.currentMap);
+const currentWorld = computed(() => store.state.currentWorld);
 const currentZoom = computed(() => store.state.currentZoom);
 const mapCount = computed(() => {
 	if (!currentMap.value) return 0;
 	return currentMap.value.appendedWorld ?
 		currentMap.value.appendedWorld.maps.size : currentMap.value.world.maps.size;
+});
+
+const worldDisplayName = computed(() => {
+	if (!currentWorld.value) return '';
+	const key = `worlds.${currentWorld.value.name.replace(/:/g, '_')}`;
+	return te(key) ? t(key) : currentWorld.value.displayName;
 });
 
 const location = computed(() => {
@@ -209,6 +218,13 @@ onUnmounted(() => {
 			padding: 0.5rem;
 			position: relative;
 			z-index: 1;
+
+			.location-world {
+				display: block;
+				padding: 0.5rem 1rem;
+				font-weight: bold;
+				color: var(--text-muted);
+			}
 		}
 
 		::v-deep(.world) {

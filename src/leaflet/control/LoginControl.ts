@@ -19,6 +19,7 @@ import {Control, ControlOptions, DomEvent, DomUtil} from 'leaflet';
 import {notify} from "@kyvg/vue3-notification";
 import {useStore} from "@/store";
 import {ActionTypes} from "@/store/action-types";
+import {i18n} from "@/i18n";
 import LiveAtlasLeafletMap from "@/leaflet/LiveAtlasLeafletMap";
 import "@/assets/icons/login.svg";
 import "@/assets/icons/logout.svg";
@@ -82,7 +83,7 @@ export class LoginControl extends Control {
 
 	private update() {
 		this._button.title = this.loggedIn.value
-			? this.store.state.messages.logoutTitle : this.store.state.messages.loginTitle;
+			? (i18n.global as any).t('logoutTitle') : (i18n.global as any).t('loginTitle');
 		this._button.innerHTML = `
 			<svg class="svg-icon">
 			  <use xlink:href="#icon--${this.loggedIn.value ? 'logout' : 'login'}" />
@@ -90,15 +91,15 @@ export class LoginControl extends Control {
 	}
 
 	private async handleClick() {
-		const logoutSuccess = computed(() => this.store.state.messages.logoutSuccess),
-			logoutError = computed(() => this.store.state.messages.logoutErrorUnknown);
+		const logoutSuccess = (i18n.global as any).t('logoutSuccess'),
+			logoutError = (i18n.global as any).t('logoutErrorUnknown');
 
 		if (this.loggedIn.value) {
 			try {
 				await this.store.dispatch(ActionTypes.LOGOUT, undefined);
-				notify(logoutSuccess.value);
+				notify(logoutSuccess);
 			} catch(e) {
-				notify(logoutError.value);
+				notify(logoutError);
 			}
 		} else {
 			await this.store.dispatch(ActionTypes.LOGIN, null)

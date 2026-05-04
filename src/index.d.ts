@@ -254,6 +254,7 @@ interface PlayerImageQueueEntry {
 	uuid?: string;
 	size: LiveAtlasPlayerImageSize;
 	image: HTMLImageElement;
+	fallbackUrl?: string;
 }
 
 interface LiveAtlasServerConfig {
@@ -276,6 +277,7 @@ interface LiveAtlasComponentConfig {
 		showImages: boolean;
 		grayHiddenPlayers: boolean;
 		imageUrl: (entry: PlayerImageQueueEntry) => string;
+		fallbackUrl?: (entry: PlayerImageQueueEntry) => string;
 	};
 	coordinatesControl?: CoordinatesControlOptions;
 	clockControl?: ClockControlOptions;
@@ -297,6 +299,7 @@ interface LiveAtlasPartialComponentConfig {
 		showImages?: boolean;
 		grayHiddenPlayers?: boolean;
 		imageUrl?: (entry: PlayerImageQueueEntry) => string;
+		fallbackUrl?: (entry: PlayerImageQueueEntry) => string;
 	};
 	coordinatesControl?: CoordinatesControlOptions;
 	clockControl?: ClockControlOptions;

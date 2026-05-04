@@ -27,6 +27,7 @@ import {Store} from "@/store";
 import LiveAtlasMapDefinition from "@/model/LiveAtlasMapDefinition";
 import {globalMessages, serverMessages} from "./messages";
 import ConfigurationError from "@/errors/ConfigurationError";
+import {i18n} from "@/i18n";
 
 const documentRange = document.createRange(),
 	brToSpaceRegex = /<br ?\/?>/g;
@@ -297,7 +298,7 @@ const _getMessages = (messageKeys: any, config: any = {}) => {
 	const messages: any = {};
 
 	for(const key of messageKeys) {
-		messages[key] = typeof config[key] === 'string' && config[key] ? config[key] : `Missing message: ${key}`;
+		messages[key] = typeof config[key] === 'string' && config[key] ? config[key] : (i18n.global as any).t(key);
 	}
 
 	return messages as LiveAtlasGlobalMessageConfig;

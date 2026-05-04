@@ -25,6 +25,7 @@
 
 <script lang="ts">
 	import {defineComponent, computed} from "vue";
+	import {useI18n} from "vue-i18n";
 	import {useStore} from "@/store";
 	import {LiveAtlasChat} from "@/index";
 	import PlayerImage from "@/components/PlayerImage.vue";
@@ -38,7 +39,8 @@
 			}
 		},
 		setup(props) {
-			const store = useStore();
+			const {t} = useI18n(),
+				store = useStore();
 			let showFace = computed(() => store.state.components.chatBox?.showPlayerFaces && props.message.playerAccount),
 				showSender = computed(() => props.message.playerName && props.message.type === 'chat'),
 				messageChannel = computed(() => props.message.type === 'chat' ? props.message.channel : undefined),
@@ -48,17 +50,15 @@
 							return props.message.message;
 						case 'playerjoin':
 							if(props.message.playerName) {
-								return store.state.messages.chatPlayerJoin
-									.replace('%playername%', props.message.playerName);
+								return t('chatPlayerJoin', { playername: props.message.playerName });
 							} else {
-								return store.state.messages.chatAnonymousJoin;
+								return t('chatAnonymousJoin');
 							}
 						case 'playerleave':
 							if(props.message.playerName) {
-								return store.state.messages.chatPlayerQuit
-									.replace('%playername%', props.message.playerName);
+								return t('chatPlayerQuit', { playername: props.message.playerName });
 							} else {
-								return store.state.messages.chatAnonymousQuit;
+								return t('chatAnonymousQuit');
 							}
 					}
 				})

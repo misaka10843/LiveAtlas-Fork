@@ -25,11 +25,13 @@
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import {useI18n} from 'vue-i18n';
 import {useStore} from "@/store";
 import SidebarSection from "@/components/sidebar/SidebarSection.vue";
 import ServerList from "@/components/list/ServerList.vue";
 
+const {t} = useI18n();
 const store = useStore();
-const heading = computed(() => store.state.messages.serversHeading);
+const heading = computed(() => t('serversHeading'));
 const servers = computed(() => store.state.servers);
 </script>

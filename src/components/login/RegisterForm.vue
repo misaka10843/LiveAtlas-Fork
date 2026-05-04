@@ -53,27 +53,29 @@
 
 <script lang="ts">
 import {defineComponent, watch, computed, ref} from "vue";
+import {useI18n} from "vue-i18n";
 import {useStore} from "@/store";
 import {ActionTypes} from "@/store/action-types";
 import {MutationTypes} from "@/store/mutation-types";
 
 export default defineComponent({
 	setup() {
-		const store = useStore(),
+		const {t} = useI18n(),
+			store = useStore(),
 			form = ref<HTMLFormElement | null>(null),
 			confirmPasswordField = ref<HTMLInputElement | null>(null),
 
 			loginModalVisible = computed(() => store.state.ui.visibleModal === 'login'),
 
-			messageUsernameLabel = computed(() => store.state.messages.loginUsernameLabel),
-			messagePasswordLabel = computed(() => store.state.messages.loginPasswordLabel),
-			messageConfirmPasswordLabel = computed(() => store.state.messages.registerConfirmPasswordLabel),
-			messageRegisterCodeLabel = computed(() => store.state.messages.registerCodeLabel),
+			messageUsernameLabel = computed(() => t('loginUsernameLabel')),
+			messagePasswordLabel = computed(() => t('loginPasswordLabel')),
+			messageConfirmPasswordLabel = computed(() => t('registerConfirmPasswordLabel')),
+			messageRegisterCodeLabel = computed(() => t('registerCodeLabel')),
 
-			messageHeading = computed(() => store.state.messages.registerHeading),
-			messageDescription = computed(() => store.state.messages.registerDescription),
-			messageSubmit = computed(() => store.state.messages.registerSubmit),
-			messagePasswordMismatch = computed(() => store.state.messages.registerErrorVerifyFailed),
+			messageHeading = computed(() => t('registerHeading')),
+			messageDescription = computed(() => t('registerDescription')),
+			messageSubmit = computed(() => t('registerSubmit')),
+			messagePasswordMismatch = computed(() => t('registerErrorVerifyFailed')),
 
 			valueUsername = ref(''),
 			valuePassword = ref(''),

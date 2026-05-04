@@ -31,6 +31,7 @@ import SquaremapMapProvider from "@/providers/SquaremapMapProvider";
 import {showSplashError} from "@/util/splash";
 import ConfigurationError from "@/errors/ConfigurationError";
 import {LiveAtlasGlobalConfig} from "@/index";
+import {i18n} from "@/i18n";
 
 import.meta.glob('/assets/icons/*.svg', { eager: true });
 
@@ -58,6 +59,11 @@ registerMapProvider('squaremap', SquaremapMapProvider);
 
 const config = window.liveAtlasConfig;
 window.liveAtlasLoaded = true;
+
+// Apply static translations from i18n
+document.title = (i18n.global as any).t('pageTitle');
+const noscript = document.querySelector('noscript');
+if (noscript) noscript.innerHTML = `<strong>${(i18n.global as any).t('noscript')}</strong>`;
 
 (async() => {
 	try {
@@ -87,6 +93,7 @@ window.liveAtlasLoaded = true;
 
 		const app = createApp(App)
 			.use(store)
+			.use(i18n)
 			.use(Notifications)
 			.use(VueClipboard);
 
