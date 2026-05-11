@@ -16,32 +16,69 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-@use "mixins" as *;
-@use "placeholders";
-@use "notifications";
-@use "leaflet";
-@use "leaflet/markers";
-@use "leaflet/popups";
+@import "mixins";
+@import "placeholders";
+@import "notifications";
+@import "leaflet";
 
-// Global Leaflet Control Fixes
-.leaflet-control-layers,
+// Unify Leaflet controls with LiveAtlas sidebar style
+.leaflet-control-zoom,
 .leaflet-bar,
-.leaflet-control-zoom {
+.leaflet-control-layers-list,
+.leaflet-control-coordinates,
+.leaflet-control-link {
 	background-color: var(--background-base) !important;
-	border: 0.1rem solid var(--border-color) !important;
+	border: none !important;
 	box-shadow: var(--box-shadow) !important;
 }
 
-.leaflet-bar a {
-	background-color: var(--background-base) !important;
-	color: var(--text-base) !important;
-	border-bottom: 0.1rem solid var(--border-color) !important;
+.leaflet-control-loading {
+	background-color: transparent !important;
+	box-shadow: none !important;
+	border: none !important;
+
+	&[hidden] {
+		display: none !important;
+	}
+}
+
+.leaflet-control-layers-toggle,
+.leaflet-control-link {
+	width: var(--ui-button-size) !important;
+	height: var(--ui-button-size) !important;
+	box-shadow: var(--box-shadow) !important;
+}
+
+.leaflet-control-layers-list {
+	padding: 0 !important;
 }
 
 .leaflet-control-layers-overlays {
-	background-color: var(--background-base) !important;
-	padding: 0.5rem;
+	padding: 1.5rem !important;
 }
+
+.leaflet-bar a,
+.leaflet-control-button:not([hidden]) {
+	width: var(--ui-button-size) !important;
+	height: var(--ui-button-size) !important;
+	line-height: var(--ui-button-size) !important;
+	border-bottom: 0.1rem solid var(--border-color) !important;
+	color: var(--text-base) !important;
+	font-size: 1.8rem !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+
+	&:last-child {
+		border-bottom: none !important;
+	}
+}
+
+
+
+
+
+
 
 @keyframes spin {
 	0% {

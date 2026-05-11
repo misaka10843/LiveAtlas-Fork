@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-@use "mixins" as *;
-@use "leaflet/controls";
-@use "leaflet/popups";
-@use "leaflet/tooltips";
-@use "leaflet/markers";
+@import "mixins";
+@import "leaflet/controls";
+@import "leaflet/popups";
+@import "leaflet/tooltips";
+@import "leaflet/markers";
 
 .leaflet-container {
 	font-family: inherit;

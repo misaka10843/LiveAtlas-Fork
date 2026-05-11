@@ -92,11 +92,7 @@ export default class SquaremapMapProvider extends MapProvider {
 	}
 
 	private static buildMessagesConfig(response: any): LiveAtlasServerMessageConfig {
-		return {
-			worldsHeading: response.ui?.sidebar?.world_list_label || '',
-			playersHeading: response.ui?.sidebar?.player_list_label || '',
-
-			//Not used by pl3xmap
+		const messages: LiveAtlasServerMessageConfig = {
 			chatPlayerJoin: '',
 			chatPlayerQuit: '',
 			chatAnonymousJoin: '',
@@ -104,7 +100,17 @@ export default class SquaremapMapProvider extends MapProvider {
 			chatErrorNotAllowed: '',
 			chatErrorRequiresLogin: '',
 			chatErrorCooldown: '',
+		};
+
+		if (response.ui?.sidebar?.world_list_label) {
+			messages.worldsHeading = response.ui.sidebar.world_list_label;
 		}
+
+		if (response.ui?.sidebar?.player_list_label) {
+			messages.playersHeading = response.ui.sidebar.player_list_label;
+		}
+
+		return messages;
 	}
 
 	private buildWorlds(serverResponse: any, worldResponses: any[]): Array<LiveAtlasWorldDefinition> {

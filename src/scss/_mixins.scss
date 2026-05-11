@@ -48,7 +48,7 @@
 		max-height: 3rem;
 		pointer-events: none;
 
-		&:only-child {
+		&:only-of-type {
 			position: absolute;
 			width: calc(100% - 1.6rem);
 			height: calc(100% - 1.6rem);

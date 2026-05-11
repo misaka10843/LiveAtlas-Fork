@@ -3,7 +3,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'path';
 import vue from '@vitejs/plugin-vue';
-import svgSpritePlugin from "vite-plugin-svg-sprite-component";
 import analyze from 'rollup-plugin-analyzer';
 
 
@@ -22,17 +21,14 @@ export default defineConfig(({ mode }) => {
   );
 
   return {
-    plugins: [vue(), analyze(), svgSpritePlugin({
-      symbolId: (name) => `icon--${name}`,
-      removeAttrs: ['xmlns', 'width', 'height', 'version']
-    })],
+    plugins: [vue(), analyze()],
     base: './',
     server: {
       host: '0.0.0.0',
       port: 8090,
       proxy: {
         "/api": {
-          target: "http://192.168.101.2:25566",
+          target: "http://localhost:8080",
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, '')
         },

@@ -19,12 +19,12 @@
       <input :id="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}`" type="radio" :name="name"
                  v-bind:value="[maps[0].world.name, maps[0].name]" v-model="currentMap"
                  :aria-labelledby="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}-label`">
-      <label :id="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}-label`" class="map"
+      <label :id="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}-label`"
              :for="`${name}-${maps[0].world.name.replace(/:/g, '_')}-${maps[0].name}`"
              :title="`${worldDisplayName} - ${getMapDisplayName(maps[0])}`">
-        <img v-if="maps[0].hasCustomIcon()" :src="maps[0].getIcon()" alt="" />
-        <SvgIcon v-else-if="maps[0].getIcon()" :name="maps[0].getIcon()"></SvgIcon>
-        <span v-else>{{ worldDisplayName }}</span>
+        <img v-if="maps[0].hasCustomIcon()" :src="maps[0].getIcon()" class="world-icon" alt="" />
+        <SvgIcon v-else-if="maps[0].getIcon()" :name="maps[0].getIcon()" class="world-icon"></SvgIcon>
+        <span>{{ worldDisplayName }}</span>
       </label>
     </template>
     <template v-else>
@@ -151,10 +151,11 @@ export default defineComponent({
 		}
 	}
 
-	.map {
+	.map, .world-icon {
 		width: 3.2rem;
 		height: 3.2rem;
-		margin-right: 0.5rem;
+		margin-right: 0.8rem;
+		flex-shrink: 0;
 
 		.svg-icon, img {
 			position: absolute;
@@ -166,4 +167,11 @@ export default defineComponent({
 			height: auto !important;
 		}
 	}
+
+	.world-icon {
+		position: relative;
+		display: inline-block;
+		vertical-align: middle;
+	}
+
 </style>

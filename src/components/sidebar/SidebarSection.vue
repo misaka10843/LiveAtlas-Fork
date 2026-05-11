@@ -45,10 +45,12 @@ import SvgIcon from "@/components/SvgIcon.vue";
 import {MutationTypes} from "@/store/mutation-types";
 import '@/assets/icons/arrow.svg';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	name: LiveAtlasSidebarSection;
 	collapsible?: boolean;
-}>();
+}>(), {
+	collapsible: true,
+});
 
 const {t} = useI18n();
 const store = useStore();

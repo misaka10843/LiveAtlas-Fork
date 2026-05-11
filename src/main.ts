@@ -33,7 +33,28 @@ import ConfigurationError from "@/errors/ConfigurationError";
 import {LiveAtlasGlobalConfig} from "@/index";
 import {i18n} from "@/i18n";
 
-import.meta.glob('/assets/icons/*.svg', { eager: true });
+// Manual SVG sprite injection
+const icons = import.meta.glob('./assets/icons/*.svg', { query: '?raw', eager: true, import: 'default' });
+const svgSprite = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+svgSprite.setAttribute('id', 'svg-sprite-component-wrap');
+svgSprite.style.display = 'none';
+
+Object.entries(icons).forEach(([path, content]) => {
+	const name = path.split('/').pop()!.replace('.svg', '');
+	const id = `icon--${name}`;
+	const parser = new DOMParser();
+	const doc = parser.parseFromString(content as string, 'image/svg+xml');
+	const svgElement = doc.querySelector('svg');
+
+	if (svgElement) {
+		const symbol = document.createElementNS('http://www.w3.org/2000/svg', 'symbol');
+		symbol.setAttribute('id', id);
+		symbol.setAttribute('viewBox', svgElement.getAttribute('viewBox') || '0 0 24 24');
+		symbol.innerHTML = svgElement.innerHTML;
+		svgSprite.appendChild(symbol);
+	}
+});
+document.body.appendChild(svgSprite);
 
 const splash = document.getElementById('splash');
 

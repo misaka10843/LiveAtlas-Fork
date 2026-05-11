@@ -69,7 +69,7 @@ const loadConfiguration = async () => {
 
 		requestAnimationFrame(() => {
 			hideSplash();
-			const mapEl = document.getElementById('#app');
+			const mapEl = document.getElementById('app');
 			if (mapEl) {
 				(mapEl as HTMLElement).focus();
 			}

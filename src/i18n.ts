@@ -76,7 +76,7 @@ const messages = {
     worldsHeading: 'Worlds',
     worlds: {
       'minecraft_overworld': 'Overworld',
-      'minecraft_the_nether': 'Nether',
+      'minecraft_the_nether': 'The Nether',
       'minecraft_the_end': 'The End',
       'world': 'Overworld',
       'world_nether': 'Nether',

@@ -24,13 +24,14 @@
 	font-size: 1.5rem;
 	flex-shrink: 0;
 
-	a, button {
+	a,
+	button {
 		@extend %button !optional;
 	}
 
 	/* Avoid applying the base background colour twice, in case its semi-transparent */
-	> a:not(:hover):not(:focus):not(:active):not([aria-expanded=true]),
-	> button:not(:hover):not(:focus):not(:active):not([aria-expanded=true]) {
+	>a:not(:hover):not(:focus):not(:active):not([aria-expanded=true]),
+	>button:not(:hover):not(:focus):not(:active):not([aria-expanded=true]) {
 		background-color: transparent;
 	}
 
@@ -96,7 +97,8 @@
 	flex-shrink: 0;
 
 	a {
-		font-family: sans-serif; /* +/- look better */
+		font-family: sans-serif;
+		/* +/- look better */
 	}
 }
 
@@ -117,10 +119,11 @@
 			line-height: 1;
 			margin-bottom: 0.5rem;
 			font-size: 1.25rem;
-			font-family: Raleway, sans-serif;;
+			font-family: Raleway, sans-serif;
+			;
 		}
 
-		& + .value {
+		&+.value {
 			margin-left: 2rem;
 		}
 	}
@@ -131,7 +134,8 @@
 		}
 	}
 
-	@media (max-width: 480px), (max-height: 480px) {
+	@media (max-width: 480px),
+	(max-height: 480px) {
 		.value {
 			font-size: 1.6rem;
 		}
@@ -196,8 +200,10 @@
 	}
 }
 
-.leaflet-top, .leaflet-bottom,
-.leaflet-left, .leaflet-right {
+.leaflet-top,
+.leaflet-bottom,
+.leaflet-left,
+.leaflet-right {
 	display: flex;
 }
 
@@ -240,7 +246,7 @@
 		order: 1;
 		margin-top: 0 !important;
 
-		& + .leaflet-control-logo {
+		&+.leaflet-control-logo {
 			margin-top: var(--ui-element-spacing) !important;
 		}
 	}
@@ -252,7 +258,7 @@
 			margin-bottom: 0;
 		}
 
-		& ~ .leaflet-control-bottom {
+		&~.leaflet-control-bottom {
 			margin-top: 0;
 		}
 	}
@@ -266,10 +272,13 @@
 	}
 
 	.leaflet-control-zoom {
-		@media (max-width: 480px) and (pointer: coarse), (max-height: 480px) and (pointer: coarse), (max-height: 400px) {
+
+		@media (max-width: 480px) and (pointer: coarse),
+		(max-height: 480px) and (pointer: coarse),
+		(max-height: 400px) {
 			display: none;
 
-			& + .leaflet-control {
+			&+.leaflet-control {
 				margin-top: 0;
 			}
 		}
@@ -312,7 +321,9 @@
 	animation: fade 0.3s linear;
 	animation-fill-mode: forwards;
 
-	&:hover, &:active, &:focus {
+	&:hover,
+	&:active,
+	&:focus {
 		background-color: var(--background-base);
 	}
 

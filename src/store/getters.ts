@@ -83,9 +83,15 @@ export const getters: GetterTree<State, State> & Getters = {
 	},
 
 	pageTitle(state: State): string {
+		const {t, te} = i18n.global as any,
+			worldName = state.currentWorld ? state.currentWorld.name.replace(/:/g, '_') : '',
+			mapName = state.currentMap ? state.currentMap.name.replace(/:/g, '_') : '',
+			translatedWorld = state.currentWorld ? (te(`worlds.${worldName}`) ? t(`worlds.${worldName}`) : state.currentWorld.displayName) : 'No world',
+			translatedMap = state.currentMap ? (te(`maps.${mapName}`) ? t(`maps.${mapName}`) : state.currentMap.displayName) : 'No map';
+
 		return state.configuration.title
-			.replace(/{world}/gi, state.currentWorld?.displayName || 'No world')
-			.replace(/{map}/gi, state.currentMap?.displayName || 'No map');
+			.replace(/{world}/gi, translatedWorld)
+			.replace(/{map}/gi, translatedMap);
 	},
 
 	playersHeading(state: State): string {
