@@ -18,7 +18,7 @@
     "lodash.debounce": "4.0.8",
     "modern-normalize": "3.0.1",
     "vue": "3.5.33",
-    "vue-i18n": "9.14.2",
+    "vue-i18n": "11.4.2",
     "vuex": "4.1.0"
   },
   "devDependencies": {
